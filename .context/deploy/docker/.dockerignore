@@ -1,0 +1,208 @@
+# Python cache and bytecode
+__pycache__/
+*.py[cod]
+*.so
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# System files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Log files
+*.log
+*.out
+*.err
+
+# Media files
+*.mp4
+*.avi
+*.mkv
+*.mov
+*.wmv
+*.flv
+*.webm
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.svg
+*.ico
+
+# Model and data files
+*.npy
+*.npz
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.json.gz
+*.parquet
+*.feather
+*.arrow
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+*.tar.bz2
+*.rar
+*.7z
+*.gz
+*.bz2
+*.xz
+
+# Text and data files
+*.csv
+*.tsv
+*.txt
+*.jsonl
+*.xml
+*.yaml
+*.yml
+
+# Directories with large files
+datasets/
+notebooks/
+large_data/
+tmp/
+logs/
+checkpoints/
+exports/
+output/
+results/
+data/
+models/
+weights/
+cache/
+.cache/
+
+# Development environments
+venv/
+.venv/
+env/
+.env/
+.conda/
+.pytest_cache/
+.coverage
+.tox/
+.mypy_cache/
+.pytype/
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+.svn/
+.hg/
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# Docker
+.dockerignore
+Dockerfile*
+docker-compose*.yml
+.docker/
+
+# Documentation
+*.md
+*.rst
+docs/
+
+# Testing
+test_*/
+*_test.py
+*_tests.py
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# OS generated files
+.directory
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.apdisk
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Backup files
+*.bak
+*.backup
+*.old
+*.orig
+*.save
+
+# Temporary files
+*.tmp
+*.temp
+
+# Node.js (if any)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Rust (if any)
+target/
+Cargo.lock
+
+# Go (if any)
+vendor/
+
+# C/C++ (if any)
+*.o
+*.a
+*.dll
+*.exe
+
+# Specific to this project
+qdrant/
+api/search/
+core/py/backup/
+core/py/embeddings/
+core/py/download/
+core/py/ingest/
+core/py/social/
+core/rust/
+core/embeddings/
+core/models/
+core/weights/
+core/cache/
+api/*/logs/
+api/*/tmp/
+api/*/output/
+api/*/results/
+api/*/data/
+api/*/models/
+api/*/weights/
+api/*/cache/
