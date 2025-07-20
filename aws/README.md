@@ -17,9 +17,15 @@ The tool is built with automation and reproducibility in mind, supporting both m
 - **🐳 Docker Image Building**: Automated Docker image building with multi-stage support (dev/prod targets)
 - **📦 ECR Integration**: Seamless push and management of Docker images in Amazon ECR
 - **🚀 App Runner Deployment**: One-click deployment to AWS App Runner with auto-scaling configuration
-- **☸️ EKS Deployment**: Comprehensive Kubernetes deployment and management on Amazon EKS
+- **☸️ EKS Deployment**: Complete Kubernetes deployment and management on Amazon EKS
+- **📋 Kubernetes Config Generation**: Production-grade manifest generation with 7 essential files:
+  - Deployment with RBAC and security contexts
+  - Service (LoadBalancer) and Ingress (ALB with SSL/TLS)
+  - ConfigMap and Secret management
+  - HorizontalPodAutoscaler for auto-scaling
+  - Namespace definition
 - **🔧 Resource Management**: Centralized AWS resource lifecycle management and cleanup
-- **⚙️ Configuration Management**: Environment-based configuration with `.env` file support
+- **⚙️ Configuration Management**: Safe `.env` file parsing with support for quoted values and spaces
 - **🎛️ Interactive Menu**: User-friendly menu system with multiple UI fallbacks (fzf, whiptail, text)
 - **🤖 Non-Interactive Mode**: CLI-driven operations for automation and CI/CD integration
 - **📊 Comprehensive Logging**: Detailed logging with debug modes and colored output
@@ -55,14 +61,20 @@ Before using Oriane AWS CLI, ensure you have the following dependencies installe
    cd OrianeDevOpsCLI-bash
    ```
 
-2. **Run the Installer**:
+2. **Install Globally** (Recommended - installs both main and AWS CLI):
+   ```bash
+   bash install-global.sh
+   ```
+
+   **Or Install AWS CLI Only**:
    ```bash
    sudo bash aws/installer.sh
    ```
 
 3. **Verify Installation**:
    ```bash
-   oriane-aws-cli --help
+   oriane-devops-cli --help  # Main CLI
+   oriane-aws-cli --help     # AWS CLI
    ```
 
 ### Alternative Manual Setup (Development)
@@ -94,8 +106,9 @@ Oriane AWS CLI uses `.env` files for configuration management. Create or modify 
 ```bash
 # .env - Main Configuration File
 
-# Project Configuration
-PROJECT_NAME=OrianeDevOpsCLI-bash
+# Project Configuration (supports spaces with quotes)
+PROJECT_NAME="Oriane DevOps CLI"  # Supports spaces and special chars
+PROJECT_DESCRIPTION="A modern DevOps CLI for AWS"
 PROJECT_VERSION=1.0.0
 
 # AWS Configuration
@@ -118,8 +131,10 @@ APP_RUNNER_MEMORY=2048
 APP_RUNNER_PORT=8080
 
 # EKS Configuration
-EKS_CLUSTER_NAME=oriane-cluster
-EKS_NAMESPACE=default
+CLUSTER_NAME=oriane-eks-cluster
+EKS_VERSION=1.28
+K8S_NAMESPACE=my-app-namespace
+EKS_CLUSTER_NAME=oriane-cluster  # Legacy support
 
 # Debug and Control Configuration
 DEBUG=false
@@ -166,19 +181,30 @@ The interactive mode presents a menu with the following options:
 2. **Push to ECR**
 3. **Deploy to App Runner**
 4. **Deploy to EKS**
-5. **Destroy Resources**
-6. **Exit**
+5. **Generate Kubernetes Config** (NEW - Creates 7 production-ready manifests)
+6. **Destroy Resources**
+7. **Exit**
 
 ### Non-Interactive Mode
 
 Execute specific operations directly:
 
 ```bash
+# Core operations
 oriane-aws-cli build-image
-oriane-aws-cli --non-interactive build-image
 oriane-aws-cli push-ecr --tag v2.0.0
 oriane-aws-cli deploy-apprunner --cpu 2 --memory 4096
 oriane-aws-cli deploy-eks --namespace production
+
+# NEW: Generate complete Kubernetes manifests
+oriane-aws-cli generate-k8s-config
+oriane-aws-cli generate-k8s-config --app-name my-api --namespace my-app
+
+# Non-interactive mode
+oriane-aws-cli --non-interactive build-image
+oriane-aws-cli --non-interactive generate-k8s-config
+
+# Resource cleanup
 oriane-aws-cli destroy-resources --force
 ```
 
@@ -221,6 +247,25 @@ oriane-aws-cli deploy-apprunner
 oriane-aws-cli deploy-apprunner --service-name my-service
 ```
 
+### Generate Kubernetes Config
+
+Generate complete production-ready Kubernetes manifests:
+
+```bash
+oriane-aws-cli generate-k8s-config                    # Interactive mode
+oriane-aws-cli generate-k8s-config --non-interactive  # Use auto-detected values
+oriane-aws-cli generate-k8s-config --app-name my-api --namespace production
+```
+
+**Generated Files:**
+- `kubernetes/deployment-cpu.yaml` - API deployment with RBAC and security
+- `kubernetes/service.yaml` - LoadBalancer service configuration
+- `kubernetes/configmap.yaml` - Non-sensitive configuration data
+- `kubernetes/secret.yaml` - Sensitive data template (customize before deploy)
+- `kubernetes/ingress.yaml` - ALB ingress with SSL/TLS support
+- `kubernetes/hpa.yaml` - Horizontal Pod Autoscaler
+- `kubernetes/namespace.yaml` - Namespace definition
+
 ### Deploy to EKS
 
 Deploy to Kubernetes:
@@ -228,6 +273,7 @@ Deploy to Kubernetes:
 ```bash
 oriane-aws-cli deploy-eks
 oriane-aws-cli deploy-eks --namespace production
+oriane-aws-cli deploy-eks --dry-run  # Preview what will be deployed
 ```
 
 ### Destroy Resources
