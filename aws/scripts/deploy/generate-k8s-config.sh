@@ -149,12 +149,35 @@ parse_script_args() {
     done
 }
 
+# Safe function to parse .env files
+parse_env_file() {
+    local env_file="$1"
+    if [[ -f "$env_file" ]]; then
+        # Parse .env file safely, ignoring comments and handling quoted values
+        while IFS='=' read -r key value; do
+            # Skip comments and empty lines
+            if [[ $key =~ ^[[:space:]]*# ]] || [[ -z "$key" ]]; then
+                continue
+            fi
+            
+            # Remove leading/trailing whitespace from key
+            key=$(echo "$key" | xargs)
+            
+            # Remove quotes from value if present
+            value=$(echo "$value" | sed 's/^"\|"$//g' | sed "s/^'\|'$//g")
+            
+            # Export the variable
+            export "$key"="$value"
+        done < "$env_file"
+    fi
+}
+
 # Auto-detect application name from current directory or .env
 auto_detect_config() {
     if [[ -z "${APP_NAME}" ]]; then
-        # Try to get from .env file
+        # Try to get from .env file using safe parsing
         if [[ -f "$(pwd)/.env" ]]; then
-            source "$(pwd)/.env"
+            parse_env_file "$(pwd)/.env"
             APP_NAME="${PROJECT_NAME:-}"
         fi
         
