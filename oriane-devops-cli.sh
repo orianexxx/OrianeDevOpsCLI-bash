@@ -16,7 +16,7 @@ set -euo pipefail
 
 # Configuration
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly AWS_CLI_PATH="${SCRIPT_DIR}/aws/oriane-aws-cli.sh"
+readonly AWS_CLI_PATH="${SCRIPT_DIR}/aws/oriane-aws-cli"
 readonly GCP_CLI_PATH="${SCRIPT_DIR}/gcp/oriane-gcp-cli.sh"
 
 # Colors
@@ -46,7 +46,7 @@ show_welcome() {
    ╚═════╝ ╚══════╝  ╚═══╝   ╚═════╝ ╚═╝     ╚══════╝
 EOF
     echo -e "${NC}"
-    echo -e "${BOLD}${GREEN}    Professional DevOps CLI for Multi-Cloud Operations${NC}"
+    echo -e "${BOLD}${GREEN}    Production-grade DevOps CLI for Multi-Cloud Operations${NC}"
     echo -e "${YELLOW}                    by Alex Colls${NC}"
     echo ""
 }

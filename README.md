@@ -1,6 +1,6 @@
 # Oriane DevOps CLI
 
-**Professional DevOps Command Line Interface for Multi-Cloud Operations**
+**Production-grade DevOps Command Line Interface for Multi-Cloud Operations**
 
 Oriane DevOps CLI is a comprehensive, menu-driven command-line interface designed to streamline the building, deployment, and management of containerized applications across multiple cloud providers. Built with automation and reproducibility in mind.
 
@@ -11,7 +11,7 @@ Oriane DevOps CLI is a comprehensive, menu-driven command-line interface designe
 - **ECR Integration**: Seamless push and management of Docker images
 - **EKS Deployment**: Kubernetes deployment with CPU/GPU node support
 - **App Runner**: One-click serverless container deployment
-- **Kubernetes Config Generation**: Professional-grade manifest templates
+- **Kubernetes Config Generation**: Production-grade manifest templates
 - **Resource Management**: Complete lifecycle management and cleanup
 
 ### 🧠 **GCP Operations** (Coming Soon)

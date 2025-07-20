@@ -11,7 +11,7 @@
 # - CPU and GPU workload templates
 # - ECR image integration
 # - Scalable HPA configurations
-# - Professional-grade Kubernetes manifests
+# - Production-grade Kubernetes manifests
 # - Environment-specific customization
 #
 # Usage:

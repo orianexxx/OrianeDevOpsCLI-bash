@@ -15,9 +15,22 @@
 set -euo pipefail
 
 # Configuration
-readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-readonly AWS_CLI_PATH="${SCRIPT_DIR}/aws/oriane-aws-cli.sh"
-readonly GCP_CLI_PATH="${SCRIPT_DIR}/gcp/oriane-gcp-cli.sh"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ "$SCRIPT_DIR" == "/usr/local/bin" ]]; then
+    # Running from global install - use global AWS CLI and find project for GCP
+    readonly AWS_CLI_PATH="/usr/local/bin/oriane-aws-cli"
+    if [[ -d "/home/quantium/labs/oriane/OrianeDevOpsCLI-bash/gcp" ]]; then
+        readonly GCP_CLI_PATH="/home/quantium/labs/oriane/OrianeDevOpsCLI-bash/gcp/oriane-gcp-cli.sh"
+    elif [[ -d "$HOME/labs/oriane/OrianeDevOpsCLI-bash/gcp" ]]; then
+        readonly GCP_CLI_PATH="$HOME/labs/oriane/OrianeDevOpsCLI-bash/gcp/oriane-gcp-cli.sh"
+    else
+        readonly GCP_CLI_PATH=""
+    fi
+else
+    # Running from local directory
+    readonly AWS_CLI_PATH="${SCRIPT_DIR}/aws/oriane-aws-cli"
+    readonly GCP_CLI_PATH="${SCRIPT_DIR}/gcp/oriane-gcp-cli.sh"
+fi
 
 # Colors
 readonly CYAN='\033[0;36m'
@@ -46,7 +59,7 @@ show_welcome() {
    ╚═════╝ ╚══════╝  ╚═══╝   ╚═════╝ ╚═╝     ╚══════╝
 EOF
     echo -e "${NC}"
-    echo -e "${BOLD}${GREEN}    Professional DevOps CLI for Multi-Cloud Operations${NC}"
+    echo -e "${BOLD}${GREEN}    Production-grade DevOps CLI for Multi-Cloud Operations${NC}"
     echo -e "${YELLOW}                    by Alex Colls${NC}"
     echo ""
 }
