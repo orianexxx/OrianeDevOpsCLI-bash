@@ -99,9 +99,33 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Safe function to parse .env files
+parse_env_file() {
+    local env_file="$1"
+    if [[ -f "$env_file" ]]; then
+        # Parse .env file safely, ignoring comments and handling quoted values
+        while IFS='=' read -r key value; do
+            # Skip comments and empty lines
+            if [[ $key =~ ^[[:space:]]*# ]] || [[ -z "$key" ]]; then
+                continue
+            fi
+            
+            # Remove leading/trailing whitespace from key
+            key=$(echo "$key" | xargs)
+            
+            # Remove quotes from value if present
+            value=$(echo "$value" | sed 's/^"\|"$//g' | sed "s/^'\|'$//g")
+            
+            # Export the variable
+            export "$key"="$value"
+        done < "$env_file"
+    fi
+}
+
 # Load environment configuration
 load_env_config() {
     ENV_FILE="$(pwd)/.env"
+    
     if [[ "$DRY_RUN" == "true" ]]; then
         if [[ ! -f "$ENV_FILE" ]]; then
             warn ".env file not found in current directory. Using sample values for dry run."
@@ -111,9 +135,7 @@ load_env_config() {
         [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
     fi
     
-    if [[ -f "$ENV_FILE" ]]; then
-        source "$ENV_FILE"
-    fi
+    parse_env_file "$ENV_FILE"
 }
 
 # Build and push Docker image
