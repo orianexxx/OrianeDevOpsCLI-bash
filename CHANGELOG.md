@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🔐 SSL Certificate and DNS Management
+
+#### Complete SSL/DNS Lifecycle Management
+- **NEW**: `setup-ssl-dns` command for comprehensive SSL and DNS management
+  - Self-signed certificate generation for development environments
+  - AWS Certificate Manager (ACM) integration for production
+  - Automatic DNS validation and certificate provisioning
+  - Route 53 hosted zone creation and management
+  - DNS record creation and validation for applications
+
+#### Nginx Integration
+- **NEW**: Production-ready nginx configuration with SSL support
+  - SSL/TLS termination with modern security protocols
+  - Security headers (HSTS, CSP, X-Frame-Options, etc.)
+  - Rate limiting and DDoS protection
+  - Reverse proxy configuration for containerized applications
+  - Generic configuration template for any application domain
+
+#### Enhanced Docker Integration
+- **ENHANCED**: Docker builds now support SSL certificate generation
+  - Build-time certificate generation with configurable domains
+  - Environment variable support for `APP_DOMAIN` and `APP_ORGANIZATION`
+  - SSL-enabled production images with nginx
+  - Integration with existing build workflows
+
+#### CLI Enhancements
+- **ADDED**: "Setup SSL & DNS" as primary menu option
+- **ENHANCED**: Build system with SSL/DNS build arguments:
+  - `--enable-ssl` flag for Docker builds
+  - `--app-domain` and `--app-org` configuration options
+  - `--use-acm` and `--generate-self-signed` certificate modes
+  - Environment-aware certificate selection (dev uses self-signed, prod uses ACM)
+
+#### Configuration Updates
+- **ADDED**: New environment variables for SSL/DNS:
+  - `APP_DOMAIN` - Application domain name
+  - `APP_ORGANIZATION` - Organization name for certificates
+  - `ALB_CERTIFICATE_ARN` - ACM certificate ARN (auto-populated)
+- **ENHANCED**: Certificate integration with Kubernetes manifest generation
+- **IMPROVED**: Docker builds with SSL certificate support
+
 ## [2.0.0] - 2025-01-20
 
 ### 🚀 Major Features

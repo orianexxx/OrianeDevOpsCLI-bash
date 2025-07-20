@@ -792,12 +792,38 @@ main() {
     info "  - ingress.yaml (Load balancer configuration)"
     info "  - hpa.yaml (Horizontal Pod Autoscaler)"
     info "  - namespace.yaml (Namespace definition)"
-    info ""
-    info "Next steps:"
-    info "1. Review and customize the generated manifests in kubernetes/"
-    info "2. Update secret values in kubernetes/secret.yaml"
-    info "3. Build and push your Docker image: oriane-aws-cli push-ecr"
-    info "4. Deploy to EKS: oriane-aws-cli deploy-eks"
+    
+    # Execute additional actions if requested
+    if [[ "${BUILD_AND_PUSH}" == "true" ]]; then
+        info ""
+        info "Building and pushing Docker image to ECR..."
+        if "${SCRIPT_DIR}/push-ecr.sh" --tag "latest" --image-name "${IMAGE_NAME}" --non-interactive; then
+            success "Docker image built and pushed successfully"
+        else
+            error "Failed to build and push Docker image"
+            info "You can manually run: oriane-aws-cli push-ecr"
+        fi
+    fi
+    
+    if [[ "${DEPLOY_AFTER_GENERATE}" == "true" ]]; then
+        info ""
+        info "Deploying to EKS cluster..."
+        if "${SCRIPT_DIR}/deploy-eks.sh" --non-interactive; then
+            success "EKS deployment completed successfully"
+        else
+            error "Failed to deploy to EKS cluster"
+            info "You can manually run: oriane-aws-cli deploy-eks"
+        fi
+    fi
+    
+    if [[ "${BUILD_AND_PUSH}" == "false" && "${DEPLOY_AFTER_GENERATE}" == "false" ]]; then
+        info ""
+        info "Next steps:"
+        info "1. Review and customize the generated manifests in kubernetes/"
+        info "2. Update secret values in kubernetes/secret.yaml"
+        info "3. Build and push your Docker image: oriane-aws-cli push-ecr"
+        info "4. Deploy to EKS: oriane-aws-cli deploy-eks"
+    fi
 }
 
 # Run main function with all arguments

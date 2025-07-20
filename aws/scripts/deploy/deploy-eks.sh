@@ -41,6 +41,7 @@ DRY_RUN=false
 NO_REBUILD=false
 SKIP_VERIFICATION=false
 ECR_IMAGE_URI=""
+NON_INTERACTIVE=false
 
 show_help() {
     cat << EOF
@@ -53,6 +54,7 @@ Options:
     --no-rebuild          Skip Docker image rebuild and use existing ECR image
     --skip-verification   Skip final deployment verification
     --image-uri URI       Use specific ECR image URI (overrides build/existing)
+    --non-interactive     Skip interactive prompts
     -h, --help           Show this help message
 
 Examples:
@@ -87,6 +89,10 @@ while [[ $# -gt 0 ]]; do
         --image-uri)
             ECR_IMAGE_URI="$2"
             shift 2
+            ;;
+        --non-interactive)
+            NON_INTERACTIVE=true
+            shift
             ;;
         -h|--help)
             show_help
@@ -154,6 +160,10 @@ build_and_push_image() {
     
     if [[ "$NO_REBUILD" == "true" ]]; then
         build_args="$build_args --no-rebuild"
+    fi
+    
+    if [[ "$NON_INTERACTIVE" == "true" ]]; then
+        build_args="$build_args --non-interactive"
     fi
     
     if [[ -f "$build_script" ]]; then

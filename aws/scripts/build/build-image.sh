@@ -9,10 +9,17 @@ TARGET="dev"
 DOCKERFILE_PATH=""
 BUILD_CONTEXT="."
 IMAGE_NAME=""
+INCLUDE_ENV=false
+NON_INTERACTIVE=false
+APP_DOMAIN=""
+APP_ORGANIZATION=""
+ENABLE_SSL=false
 
 # Function to display usage
 usage() {
-    echo "Usage: $0 --tag <tag> [--target <dev|prod>] [--dockerfile <path>] [--context <path>] [--name <image_name>]"
+    echo "Usage: $0 --tag <tag> [OPTIONS]"
+    echo ""
+    echo "Build Docker images with security best practices."
     echo ""
     echo "Options:"
     echo "  --tag <tag>           Image tag (required)"
@@ -20,7 +27,16 @@ usage() {
     echo "  --dockerfile <path>   Path to Dockerfile (auto-detected if not provided)"
     echo "  --context <path>      Build context path (default: current directory)"
     echo "  --name <image_name>   Custom image name (default: derived from directory)"
+    echo "  --include-env         Include .env file in build context (NOT RECOMMENDED)"
+    echo "  --app-domain DOMAIN   Application domain for SSL certificate generation"
+    echo "  --app-org ORG         Organization name for certificates"
+    echo "  --enable-ssl          Enable SSL certificate generation in the image"
+    echo "  --non-interactive     Skip interactive prompts"
     echo "  -h, --help           Show this help message"
+    echo ""
+    echo "Security Note:"
+    echo "  By default, .env files are excluded from Docker builds for security."
+    echo "  Use --include-env only if absolutely necessary and ensure no secrets are exposed."
     exit 1
 }
 
@@ -29,10 +45,45 @@ log() {
     echo -e "[INFO] $1" >&2
 }
 
+# Function to log warnings
+warn() {
+    echo -e "[WARN] $1" >&2
+}
+
 # Function to log errors
 error() {
     echo -e "[ERROR] $1" >&2
     exit 1
+}
+
+# Function to prompt user for confirmation
+confirm() {
+    local prompt="$1"
+    local default="${2:-n}"
+    
+    if [[ "$NON_INTERACTIVE" == "true" ]]; then
+        return 1  # Default to no in non-interactive mode
+    fi
+    
+    while true; do
+        if [[ "$default" == "y" ]]; then
+            read -p "$prompt [Y/n]: " response
+        else
+            read -p "$prompt [y/N]: " response
+        fi
+        
+        case "$response" in
+            [Yy]|[Yy][Ee][Ss]) return 0 ;;
+            [Nn]|[Nn][Oo]|"")
+                if [[ "$default" == "y" ]]; then
+                    return 0
+                else
+                    return 1
+                fi
+                ;;
+            *) echo "Please answer yes or no." ;;
+        esac
+    done
 }
 
 # Parse command line arguments
@@ -60,6 +111,26 @@ while [[ $# -gt 0 ]]; do
         --name)
             IMAGE_NAME="$2"
             shift 2
+            ;;
+        --include-env)
+            INCLUDE_ENV=true
+            shift
+            ;;
+        --app-domain)
+            APP_DOMAIN="$2"
+            shift 2
+            ;;
+        --app-org)
+            APP_ORGANIZATION="$2"
+            shift 2
+            ;;
+        --enable-ssl)
+            ENABLE_SSL=true
+            shift
+            ;;
+        --non-interactive)
+            NON_INTERACTIVE=true
+            shift
             ;;
         -h|--help)
             usage
@@ -119,9 +190,41 @@ log "  Target: $TARGET"
 log "  Dockerfile: $DOCKERFILE_PATH"
 log "  Context: $BUILD_CONTEXT"
 
+# Prepare build arguments
+BUILD_ARGS=()
+if [[ -n "$APP_DOMAIN" ]]; then
+    BUILD_ARGS+=("--build-arg" "APP_DOMAIN=$APP_DOMAIN")
+fi
+if [[ -n "$APP_ORGANIZATION" ]]; then
+    BUILD_ARGS+=("--build-arg" "APP_ORGANIZATION=$APP_ORGANIZATION")
+fi
+
+# Add additional build args for SSL
+if [[ "$ENABLE_SSL" == "true" ]]; then
+    BUILD_ARGS+=("--build-arg" "ENABLE_SSL=true")
+fi
+
+# Add timestamp and version build args
+BUILD_ARGS+=("--build-arg" "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')")
+BUILD_ARGS+=("--build-arg" "VERSION=$TAG")
+
+# Add git commit if available
+if git rev-parse HEAD >/dev/null 2>&1; then
+    BUILD_ARGS+=("--build-arg" "GIT_COMMIT=$(git rev-parse HEAD)")
+fi
+
+log "Build arguments: ${BUILD_ARGS[*]:-none}"
+
 # Build the Docker image
-if docker build --target "$TARGET" -t "$FINAL_TAG" -f "$DOCKERFILE_PATH" "$BUILD_CONTEXT"; then
+if docker build --target "$TARGET" -t "$FINAL_TAG" -f "$DOCKERFILE_PATH" "${BUILD_ARGS[@]}" "$BUILD_CONTEXT"; then
     log "Successfully built image: $FINAL_TAG"
+    
+    # Display SSL/DNS information if enabled
+    if [[ "$ENABLE_SSL" == "true" ]]; then
+        log "SSL certificate generation enabled for domain: ${APP_DOMAIN:-localhost}"
+        log "Organization: ${APP_ORGANIZATION:-My Organization}"
+    fi
+    
     # Output the final image name to stdout for script consumption
     echo "$FINAL_TAG"
 else

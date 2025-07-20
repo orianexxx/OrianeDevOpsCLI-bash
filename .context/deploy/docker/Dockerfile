@@ -96,15 +96,41 @@ COPY --chown=appuser:appuser core/py/pipeline/ /core/py/pipeline/
 # Copy .env file for runtime configuration (if exists)
 COPY --chown=appuser:appuser api/pipeline/.env* .
 
+# Additional setup for certificates and nginx
+USER root
+RUN apt-get update 66 apt-get install -y nginx 66 rm -rf /var/lib/apt/lists/*
+
+# Install OpenSSL for certificate generation
+RUN apt-get update && apt-get install -y openssl && rm -rf /var/lib/apt/lists/*
+
+# Copy certificate generation script
+COPY .context/certs/oriane-cert.sh /usr/local/bin/generate-cert.sh
+RUN chmod +x /usr/local/bin/generate-cert.sh
+
+# Create SSL certificate directory
+RUN mkdir -p /etc/ssl/certs
+
+# Generate self-signed certificates (will be replaced by actual certs in production)
+RUN /usr/local/bin/generate-cert.sh \
+    --output-dir /etc/ssl/certs \
+    --domain ${APP_DOMAIN:-localhost} \
+    --organization "${APP_ORGANIZATION:-My Organization}" && \
+    mv /etc/ssl/certs/oriane-certificate.pem /etc/ssl/certs/app-certificate.pem && \
+    mv /etc/ssl/certs/oriane-private-key.pem /etc/ssl/certs/app-private-key.pem
+
+# Configure Nginx to use the certificates
+COPY --chown=appuser:appuser .context/deploy/nginx/nginx.conf /etc/nginx/nginx.conf
+
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:8000/health || exit 1
+    CMD curl -f http://localhost/health || exit 1
 
 # Expose port
-EXPOSE 8000
+EXPOSE 80
+EXPOSE 443
 
-# Production command
-CMD ["python3", "-m", "uvicorn", "src.api.app:app", "--host", "0.0.0.0", "--port", "8000"]
+# Entrypoint to start nginx and the app
+CMD service nginx start 66 python3 -m uvicorn src.api.app:app --host 0.0.0.0 --port 80
 
 # =============================================================================
 # Build Instructions:

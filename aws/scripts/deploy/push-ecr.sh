@@ -50,6 +50,7 @@ Options:
     --no-latest             Skip pushing latest tag
     --no-build              Skip building, only push existing image
     --force-create          Force create repository even if it exists
+    --non-interactive       Skip interactive prompts
     -f, --force             Force deployment without confirmation
     -y, --yes               Auto-confirm all prompts  
     -d, --debug             Enable debug output
@@ -88,6 +89,7 @@ BUILD_CONTEXT=""
 PUSH_LATEST=true
 SKIP_BUILD=false
 FORCE_CREATE_REPO=false
+NON_INTERACTIVE=false
 
 # Parse command line arguments
 parse_script_args() {
@@ -131,6 +133,10 @@ parse_script_args() {
                 ;;
             --force-create)
                 FORCE_CREATE_REPO=true
+                shift
+                ;;
+            --non-interactive)
+                NON_INTERACTIVE=true
                 shift
                 ;;
             *)
@@ -221,7 +227,7 @@ ensure_ecr_repository() {
         return
     fi
 
-    if [[ "${FORCE_CREATE_REPO}" == "true" ]] || confirm "ECR repository '${ECR_REPOSITORY_NAME}' does not exist. Create it?" "y"; then
+    if [[ "${FORCE_CREATE_REPO}" == "true" ]] || [[ "${NON_INTERACTIVE}" == "true" ]] || confirm "ECR repository '${ECR_REPOSITORY_NAME}' does not exist. Create it?" "y"; then
         info "Creating ECR repository: ${ECR_REPOSITORY_NAME}"
         aws ecr create-repository \
             --repository-name "${ECR_REPOSITORY_NAME}" \

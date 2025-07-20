@@ -479,7 +479,8 @@ init_script() {
     fi
     
     # Load environment with cascade fallback
-    load_env_cascade "${PROJECT_ROOT}/.env.local" "${PROJECT_ROOT}/.env"
+    # First try current working directory, then project root
+    load_env_cascade "$(pwd)/.env.local" "$(pwd)/.env" "${PROJECT_ROOT}/.env.local" "${PROJECT_ROOT}/.env"
     
     info "Script initialization complete"
 }

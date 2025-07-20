@@ -7,7 +7,19 @@ Oriane DevOps CLI is a comprehensive, menu-driven command-line interface designe
 ## Features
 
 ### 🚀 **AWS Operations**
-- **Docker Image Building**: Multi-stage builds with dev/prod targets
+- **SSL Certificate Management**: 
+  - Self-signed certificates for development environments
+  - AWS Certificate Manager (ACM) integration for production
+  - Automatic DNS validation and certificate provisioning
+- **Route 53 DNS Integration**:
+  - Automated hosted zone creation and management
+  - DNS record creation for applications
+  - SSL certificate validation record management
+- **Nginx Integration**:
+  - Production-ready nginx configuration with SSL termination
+  - Security headers and rate limiting
+  - Reverse proxy setup for containerized applications
+- **Docker Image Building**: Multi-stage builds with dev/prod targets and SSL support
 - **ECR Integration**: Seamless push and management of Docker images
 - **EKS Deployment**: Complete Kubernetes deployment with CPU/GPU node support
 - **App Runner**: One-click serverless container deployment
@@ -55,15 +67,21 @@ oriane-devops-cli
 oriane-devops-cli aws              # Launch AWS CLI menu
 oriane-aws-cli                     # Direct AWS CLI access
 
-# Build and deploy workflow
-oriane-aws-cli build-image         # Build Docker image
+# SSL Certificate and DNS management
+oriane-aws-cli setup-ssl-dns       # Interactive SSL/DNS setup
+oriane-aws-cli setup-ssl-dns --domain api.example.com --env prod --use-acm
+oriane-aws-cli setup-ssl-dns --generate-self-signed --domain localhost
+
+# Build and deploy workflow with SSL support
+oriane-aws-cli build-image --enable-ssl --app-domain api.example.com
 oriane-aws-cli push-ecr            # Push to Amazon ECR
 oriane-aws-cli deploy-eks          # Deploy to EKS
 
-# Generate complete Kubernetes manifests
-oriane-aws-cli generate-k8s-config # Generates 7 production-ready files
+# Generate complete Kubernetes manifests with SSL/DNS integration
+oriane-aws-cli generate-k8s-config --build-push --deploy  # Full workflow
 
 # Non-interactive automation
+oriane-aws-cli --non-interactive setup-ssl-dns --domain api.example.com --use-acm
 oriane-aws-cli --non-interactive push-ecr --tag v1.0.0
 oriane-aws-cli --non-interactive deploy-eks --no-rebuild
 ```
@@ -83,11 +101,19 @@ OrianeDevOpsCLI-bash/
 │   ├── scripts/
 │   │   ├── build/            # Docker build scripts
 │   │   ├── deploy/           # Deployment scripts
+│   │   │   ├── setup-ssl-dns.sh    # SSL certificate and DNS management
 │   │   │   ├── deploy-eks.sh       # EKS orchestration
 │   │   │   ├── generate-k8s-config.sh  # K8s manifest generator
 │   │   │   └── push-ecr.sh         # ECR push automation
 │   │   ├── infrastructure/   # EKS infrastructure scripts
 │   │   └── utils/           # Common utilities
+├── .context/                 # Additional resources
+│   ├── certs/               # Certificate generation tools
+│   │   ├── oriane-cert.sh   # SSL certificate generator
+│   │   └── *.conf           # Certificate configurations
+│   └── deploy/
+│       └── nginx/           # Nginx configurations
+│           └── nginx.conf   # Production-ready nginx config
 │   └── README.md             # AWS documentation
 ├── gcp/                      # GCP operations (Coming Soon)
 │   ├── oriane-gcp-cli.sh     # GCP-specific CLI
@@ -105,6 +131,11 @@ All operations use `.env` files for configuration. The CLI safely parses `.env` 
 PROJECT_NAME="My Application Name"  # Supports spaces with quotes
 PROJECT_VERSION=1.0.0
 DEBUG=false
+
+# SSL/DNS Configuration
+APP_DOMAIN=api.example.com           # Your application domain
+APP_ORGANIZATION="My Organization"    # Organization for certificates
+ALB_CERTIFICATE_ARN=arn:aws:acm:...  # ACM certificate ARN (auto-populated)
 
 # AWS Configuration
 AWS_REGION=us-east-1

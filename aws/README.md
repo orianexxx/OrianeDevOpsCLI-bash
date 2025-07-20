@@ -130,6 +130,11 @@ APP_RUNNER_CPU=1
 APP_RUNNER_MEMORY=2048
 APP_RUNNER_PORT=8080
 
+# SSL/DNS Configuration (NEW)
+APP_DOMAIN=api.example.com           # Your application domain
+APP_ORGANIZATION="My Organization"    # Organization for certificates
+ALB_CERTIFICATE_ARN=arn:aws:acm:...  # ACM certificate ARN (auto-populated)
+
 # EKS Configuration
 CLUSTER_NAME=oriane-eks-cluster
 EKS_VERSION=1.28
@@ -177,30 +182,37 @@ DEBUG=true oriane-aws-cli
 ```
 
 The interactive mode presents a menu with the following options:
-1. **Build Image**
-2. **Push to ECR**
-3. **Deploy to App Runner**
-4. **Deploy to EKS**
-5. **Generate Kubernetes Config** (NEW - Creates 7 production-ready manifests)
-6. **Destroy Resources**
-7. **Exit**
+1. **Setup SSL & DNS** (NEW - SSL certificates and Route 53 DNS management)
+2. **Build Image**
+3. **Push to ECR**
+4. **Deploy to App Runner**
+5. **Deploy to EKS**
+6. **Generate Kubernetes Config** (Creates 7 production-ready manifests with SSL/TLS)
+7. **Destroy Resources**
+8. **Exit**
 
 ### Non-Interactive Mode
 
 Execute specific operations directly:
 
 ```bash
-# Core operations
-oriane-aws-cli build-image
+# NEW: SSL Certificate and DNS management
+oriane-aws-cli setup-ssl-dns                                    # Interactive setup
+oriane-aws-cli setup-ssl-dns --domain api.example.com --env prod --use-acm
+oriane-aws-cli setup-ssl-dns --generate-self-signed --domain localhost
+
+# Core operations with SSL support
+oriane-aws-cli build-image --enable-ssl --app-domain api.example.com
 oriane-aws-cli push-ecr --tag v2.0.0
 oriane-aws-cli deploy-apprunner --cpu 2 --memory 4096
 oriane-aws-cli deploy-eks --namespace production
 
-# NEW: Generate complete Kubernetes manifests
-oriane-aws-cli generate-k8s-config
+# Generate complete Kubernetes manifests with SSL/TLS
+oriane-aws-cli generate-k8s-config --build-push --deploy       # Full workflow
 oriane-aws-cli generate-k8s-config --app-name my-api --namespace my-app
 
 # Non-interactive mode
+oriane-aws-cli --non-interactive setup-ssl-dns --domain api.example.com --use-acm
 oriane-aws-cli --non-interactive build-image
 oriane-aws-cli --non-interactive generate-k8s-config
 
@@ -219,6 +231,34 @@ oriane-aws-cli destroy-resources --force
 | `--help, -h` | Show help information |
 
 ## Operations
+
+### Setup SSL & DNS
+
+Manage SSL certificates and DNS configuration:
+
+```bash
+# Interactive SSL/DNS setup
+oriane-aws-cli setup-ssl-dns
+
+# Production setup with ACM
+oriane-aws-cli setup-ssl-dns --domain api.example.com --env prod --use-acm
+
+# Development setup with self-signed certificates
+oriane-aws-cli setup-ssl-dns --generate-self-signed --domain localhost
+
+# Create Route 53 hosted zone and configure DNS
+oriane-aws-cli setup-ssl-dns --domain api.example.com --create-route53
+
+# Non-interactive mode
+oriane-aws-cli setup-ssl-dns --domain api.example.com --use-acm --non-interactive
+```
+
+**Features:**
+- Self-signed certificate generation for development
+- AWS Certificate Manager (ACM) integration for production
+- Route 53 hosted zone creation and management
+- Automatic DNS validation record creation
+- Environment-aware certificate selection
 
 ### Build Image
 
