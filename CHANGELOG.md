@@ -1,0 +1,195 @@
+# Changelog
+
+All notable changes to the Oriane DevOps CLI project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [2.0.0] - 2025-01-20
+
+### 🚀 Major Features
+
+#### Complete Kubernetes Manifest Generation
+- **NEW**: `generate-k8s-config` command now generates 7 production-ready Kubernetes manifests:
+  - `deployment-cpu.yaml` - API deployment with RBAC and security contexts
+  - `service.yaml` - LoadBalancer service configuration
+  - `configmap.yaml` - Non-sensitive application configuration
+  - `secret.yaml` - Sensitive data template (requires customization)
+  - `ingress.yaml` - ALB ingress with SSL/TLS support
+  - `hpa.yaml` - Horizontal Pod Autoscaler for auto-scaling
+  - `namespace.yaml` - Namespace definition for isolation
+
+#### CLI Extension Removal
+- **BREAKING**: Removed `.sh` extension requirement from CLI commands
+- **NEW**: Global CLI access without extensions:
+  - `oriane-devops-cli` (main CLI with cloud selection)
+  - `oriane-aws-cli` (direct AWS operations)
+- **NEW**: `install-global.sh` script for system-wide installation
+- **MAINTAINED**: Backward compatibility with `.sh` versions
+
+### 🔐 Security Enhancements
+
+#### Production-Grade Security Features
+- **RBAC Implementation**: Service accounts, cluster roles, and role bindings
+- **Security Contexts**: Non-root user execution (UID: 1000)
+- **Resource Limits**: CPU and memory constraints for all deployments
+- **Health Checks**: Comprehensive liveness and readiness probes
+- **SSL/TLS Termination**: HTTPS support at ALB level
+- **Network Policies**: Anti-affinity rules for proper node scheduling
+
+### 🛠️ Configuration Improvements
+
+#### Safe Environment Variable Parsing
+- **FIXED**: `.env` file parsing now safely handles:
+  - Values with spaces (e.g., `PROJECT_NAME="My Application"`)
+  - Single and double quoted values
+  - Comments and empty lines
+  - Leading/trailing whitespace
+- **ENHANCED**: Error handling for malformed `.env` files
+- **ADDED**: Support for complex configuration values
+
+#### New Environment Variables
+- **ADDED**: EKS deployment configuration:
+  - `CLUSTER_NAME` - EKS cluster name
+  - `EKS_VERSION` - Kubernetes version (default: 1.28)
+  - `K8S_NAMESPACE` - Target namespace
+  - `AWS_ACCOUNT_ID` - AWS account identifier
+
+### 📚 Documentation Overhaul
+
+#### Comprehensive README Updates
+- **UPDATED**: Main README with complete feature documentation
+- **ADDED**: Generated Kubernetes manifests section
+- **ENHANCED**: Installation guide with global installer
+- **EXPANDED**: Usage examples for all new features
+- **DOCUMENTED**: Security features and best practices
+
+#### AWS-Specific Documentation
+- **UPDATED**: AWS README with new Kubernetes config generation
+- **ADDED**: Complete operation examples
+- **ENHANCED**: Environment configuration guide
+- **EXPANDED**: Troubleshooting section
+
+### 🏗️ Infrastructure Improvements
+
+#### Enhanced Deployment Scripts
+- **IMPROVED**: `deploy-eks.sh` with safer environment parsing
+- **FIXED**: Path resolution for global CLI installations
+- **ENHANCED**: Error handling and validation
+- **ADDED**: Dry-run capabilities for deployment preview
+
+#### Directory Structure Updates
+- **ADDED**: Non-extension CLI versions alongside `.sh` versions
+- **MAINTAINED**: Backward compatibility with existing structure
+- **ORGANIZED**: Clear separation between legacy and modern approaches
+
+### 🐛 Bug Fixes
+
+#### Environment Parsing Fixes
+- **FIXED**: Crashes when `.env` files contain spaces in values
+- **RESOLVED**: Command not found errors with special characters
+- **CORRECTED**: Quote handling in environment variable parsing
+
+#### Path Resolution Issues
+- **FIXED**: Global CLI installation path resolution
+- **RESOLVED**: Script dependency loading when installed system-wide
+- **CORRECTED**: Relative path issues in deployment scripts
+
+### 🎨 User Experience Improvements
+
+#### Enhanced CLI Interface
+- **IMPROVED**: Menu system with better navigation
+- **ADDED**: Progress indicators during operations
+- **ENHANCED**: Color-coded output for better readability
+- **STANDARDIZED**: Consistent messaging across all operations
+
+#### Better Error Messages
+- **IMPROVED**: More descriptive error messages
+- **ADDED**: Contextual help and suggestions
+- **ENHANCED**: Recovery guidance for common issues
+
+### 🧹 Code Quality
+
+#### Terminology Updates
+- **CHANGED**: "Professional" → "Production-grade" throughout codebase
+- **STANDARDIZED**: Consistent naming conventions
+- **IMPROVED**: Code documentation and comments
+
+#### Script Reliability
+- **ENHANCED**: Error handling with proper exit codes
+- **IMPROVED**: Input validation and sanitization
+- **ADDED**: Comprehensive logging with debug modes
+
+---
+
+## [1.0.0] - 2025-01-19
+
+### 🎉 Initial Release
+
+#### Core Features
+- **Interactive DevOps CLI**: Menu-driven interface for AWS operations
+- **Docker Image Building**: Multi-stage builds with dev/prod targets
+- **ECR Integration**: Seamless push and management of Docker images
+- **App Runner Deployment**: One-click serverless container deployment
+- **EKS Deployment**: Basic Kubernetes deployment capabilities
+- **Resource Management**: AWS resource lifecycle management
+
+#### AWS Operations
+- Build Docker images
+- Push to Amazon ECR
+- Deploy to AWS App Runner
+- Deploy to Amazon EKS
+- Resource cleanup and management
+
+#### Configuration Management
+- `.env` file support for configuration
+- AWS profile integration
+- Multi-environment support
+
+#### User Interface
+- Interactive menu with fzf/whiptail fallbacks
+- Non-interactive mode for automation
+- Comprehensive logging and debug modes
+
+---
+
+## Version Comparison
+
+### 🔄 Upgrading from 1.x to 2.x
+
+#### Breaking Changes
+- CLI commands no longer require `.sh` extension
+- New environment variables required for EKS deployment
+- Enhanced security contexts may require privilege adjustments
+
+#### Migration Guide
+1. **Install globally**: Run `bash install-global.sh`
+2. **Update `.env` files**: Add new EKS configuration variables
+3. **Review security settings**: Check generated manifests for security contexts
+4. **Test deployments**: Use `--dry-run` flag to preview changes
+
+#### New Capabilities
+- Complete Kubernetes manifest generation
+- Production-grade security features
+- Enhanced configuration parsing
+- Global CLI access
+
+---
+
+## Contributing
+
+For information about contributing to this project, please see our contribution guidelines.
+
+## License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## Author
+
+**Alex Colls** - *Initial work and ongoing development*
+
+---
+
+*Built with the philosophy: "Less that works is more than a lot that doesn't work"*
