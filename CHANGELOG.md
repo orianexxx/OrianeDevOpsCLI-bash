@@ -48,6 +48,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **ENHANCED**: Certificate integration with Kubernetes manifest generation
 - **IMPROVED**: Docker builds with SSL certificate support
 
+### 🧪 Testing & Quality Assurance
+
+#### Comprehensive SSL/DNS Testing
+- **✅ TESTED**: Certificate generation script (`oriane-cert.sh`)
+  - Custom domain, organization, and output path configurations
+  - Certificate file permissions and security validation (private key 600, others 644)
+  - Subject Alternative Names and OpenSSL configuration verification
+  - AWS import command generation and validation
+  - Cross-platform compatibility and path resolution
+
+- **✅ TESTED**: SSL/DNS setup orchestration (`setup-ssl-dns.sh`)
+  - Self-signed certificate generation for development environments
+  - Environment file integration with automatic .env updates
+  - Non-interactive mode with custom parameters and paths
+  - Certificate renaming to generic application names (app-certificate.pem)
+  - Project root path resolution from any directory structure
+
+- **✅ TESTED**: Main CLI integration
+  - Interactive menu integration as primary option
+  - Non-interactive command execution: `oriane-aws-cli.sh setup-ssl-dns --generate-self-signed --domain demo.localhost --cert-path /tmp/test`
+  - Script-specific parameter passing and argument validation
+  - End-to-end workflow from menu selection to certificate generation
+
+### 🐛 Bug Fixes & Improvements
+
+#### Path Resolution Fixes
+- **FIXED**: SSL/DNS scripts now work correctly from any computer or directory structure
+- **RESOLVED**: Project root path calculation issues that prevented certificate script discovery
+- **IMPROVED**: Portable path resolution using relative directory calculations
+
+#### CLI Integration Fixes
+- **FIXED**: Main CLI argument parsing to properly pass script-specific arguments to child scripts
+- **RESOLVED**: Unknown option errors when using SSL/DNS specific flags (--generate-self-signed, --cert-path, etc.)
+- **ENHANCED**: Argument pass-through mechanism for seamless script integration
+
+#### Certificate Generation Improvements
+- **FIXED**: Certificate script path resolution in SSL/DNS setup orchestration
+- **IMPROVED**: SSL_PROJECT_ROOT variable usage to avoid readonly variable conflicts
+- **ENHANCED**: Robust error handling and debugging information during path resolution
+
 ## [2.0.0] - 2025-01-20
 
 ### 🚀 Major Features
