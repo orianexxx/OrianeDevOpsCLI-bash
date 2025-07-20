@@ -24,10 +24,10 @@
 
 set -euo pipefail
 
-# Source common utilities
+# Source common utilities - calculate paths first
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UTILS_DIR="$(cd "${SCRIPT_DIR}/../utils" && pwd)"
-PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+SSL_PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"
 
 source "${UTILS_DIR}/common.sh"
 
@@ -209,7 +209,7 @@ interactive_config() {
 generate_self_signed_cert() {
     info "Generating self-signed certificates..."
     
-    local cert_script="${PROJECT_ROOT}/.context/certs/oriane-cert.sh"
+    local cert_script="${SSL_PROJECT_ROOT}/.context/certs/oriane-cert.sh"
     
     if [[ ! -f "${cert_script}" ]]; then
         error "Certificate generation script not found: ${cert_script}"

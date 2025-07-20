@@ -16,6 +16,7 @@ source "${PROJECT_ROOT}/scripts/utils/common.sh" || {
 # Menu options and their corresponding scripts
 declare -A MENU_OPTIONS
 MENU_OPTIONS=(
+    ["Setup SSL & DNS"]="setup-ssl-dns"
     ["Build Image"]="build-image"
     ["Push to ECR"]="push-ecr" 
     ["Deploy to App Runner"]="deploy-apprunner"
@@ -27,6 +28,7 @@ MENU_OPTIONS=(
 
 # Menu order for consistent display
 MENU_ORDER=(
+    "Setup SSL & DNS"
     "Build Image"
     "Push to ECR"
     "Deploy to App Runner" 
@@ -39,6 +41,7 @@ MENU_ORDER=(
 # Script mappings
 declare -A SCRIPT_PATHS
 SCRIPT_PATHS=(
+    ["setup-ssl-dns"]="${PROJECT_ROOT}/scripts/deploy/setup-ssl-dns.sh"
     ["build-image"]="${PROJECT_ROOT}/scripts/build/build-image.sh"
     ["push-ecr"]="${PROJECT_ROOT}/scripts/deploy/push-ecr.sh"
     ["deploy-apprunner"]="${PROJECT_ROOT}/scripts/deploy/deploy-apprunner.sh"
@@ -63,6 +66,7 @@ OPTIONS:
     --help, -h          Show this help message
 
 COMMANDS:
+    setup-ssl-dns      Setup SSL certificates and DNS
     build-image         Build Docker image
     push-ecr           Push image to Amazon ECR
     deploy-apprunner   Deploy to AWS App Runner
@@ -342,9 +346,15 @@ parse_command_line() {
                 shift
                 ;;
             --*)
-                error "Unknown option: $1"
-                usage
-                exit 1
+                # For unknown options, pass them to the script if we already have an operation
+                if [[ -n "$operation" ]]; then
+                    remaining_args+=("$1")
+                else
+                    error "Unknown option: $1"
+                    usage
+                    exit 1
+                fi
+                shift
                 ;;
             *)
                 if [[ -z "$operation" ]]; then
