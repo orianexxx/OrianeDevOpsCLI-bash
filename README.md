@@ -29,10 +29,13 @@ Oriane DevOps CLI is a comprehensive, menu-driven command-line interface designe
 git clone <repository-url>
 cd OrianeDevOpsCLI-bash
 
-# Run the global installer
+# Install globally (enables calling 'oriane-devops-cli' from anywhere)
+bash install-global.sh
+
+# Alternative: Use existing installer for .sh version
 sudo bash installer.sh
 
-# Start using the CLI
+# Start using the CLI (no .sh extension needed!)
 oriane-devops-cli
 ```
 
@@ -58,8 +61,10 @@ oriane-devops-cli aws --non-interactive push-ecr --tag v1.0.0
 
 ```
 OrianeDevOpsCLI-bash/
-├── installer.sh              # Global installer
-├── oriane-devops-cli.sh      # Main CLI with cloud selection
+├── installer.sh              # Legacy installer (.sh version)
+├── install-global.sh         # Global installer (no .sh extension)
+├── oriane-devops-cli.sh      # Main CLI with cloud selection (.sh version)
+├── oriane-devops-cli         # Main CLI with cloud selection (no extension)
 ├── aws/                      # AWS operations
 │   ├── oriane-aws-cli.sh     # AWS-specific CLI
 │   ├── installer.sh          # AWS-only installer
