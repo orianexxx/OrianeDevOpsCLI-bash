@@ -95,8 +95,8 @@ while [[ $# -gt 0 ]]; do
             ;;
         --target)
             TARGET="$2"
-            if [[ "$TARGET" != "dev" && "$TARGET" != "prod" ]]; then
-                error "Target must be 'dev' or 'prod'"
+            if [[ "$TARGET" != "dev" && "$TARGET" != "prod" && "$TARGET" != "development" && "$TARGET" != "production" ]]; then
+                error "Target must be 'dev', 'prod', 'development', or 'production'"
             fi
             shift 2
             ;;

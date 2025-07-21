@@ -38,6 +38,7 @@ MENU_OPTIONS=(
     ["Deploy to App Runner"]="deploy-apprunner"
     ["Deploy to EKS"]="deploy-eks"
     ["Generate Kubernetes Config"]="generate-k8s-config"
+    ["Manage EKS IAM Permissions"]="manage-eks-permissions"
     ["Destroy Resources"]="destroy-resources"
     ["Exit"]="exit"
 )
@@ -50,6 +51,7 @@ MENU_ORDER=(
     "Deploy to App Runner" 
     "Deploy to EKS"
     "Generate Kubernetes Config"
+    "Manage EKS IAM Permissions"
     "Destroy Resources"
     "Exit"
 )
@@ -362,9 +364,14 @@ parse_command_line() {
                 shift
                 ;;
             --*)
-                error "Unknown option: $1"
-                usage
-                exit 1
+                # Pass through script-specific options
+                remaining_args+=("$1")
+                # If the next argument exists and doesn't start with --, it's a value for this option
+                if [[ $# -gt 1 ]] && [[ ! "$2" =~ ^-- ]]; then
+                    shift
+                    remaining_args+=("$1")
+                fi
+                shift
                 ;;
             *)
                 if [[ -z "$operation" ]]; then

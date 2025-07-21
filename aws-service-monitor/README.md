@@ -152,3 +152,7 @@ The base monitor includes comprehensive error handling:
 ## Logs
 
 Logs are stored in the `logs/` directory and can be configured via environment variables.
+
+## Contributors
+
+Alex Colls
