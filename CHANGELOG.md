@@ -71,7 +71,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Script-specific parameter passing and argument validation
   - End-to-end workflow from menu selection to certificate generation
 
-### 🔍 Monitoring \u0026 System Status
+### 🔍 Monitoring & System Status
+
+#### Comprehensive EC2 Monitoring Framework
+- **NEW**: Complete EC2 monitoring implementation (`monitors/ec2/ec2_monitor.py`)
+  - **Multi-region support**: Monitor EC2 instances across all AWS regions or specific regions
+  - **Instance specifications**: Automatic extraction of vCPU, memory, storage, and network performance specs
+  - **CloudWatch metrics integration**: CPU utilization, network I/O, and disk I/O monitoring
+  - **EBS volume monitoring**: Detailed volume information, encryption status, IOPS, throughput
+  - **Smart filtering**: Filter by instance IDs, tags, or combine multiple filters
+  - **Performance metrics**: Real-time metrics with human-readable formatting
+  - **Uptime calculation**: Automatic uptime tracking for running instances
+- **NEW**: Bash script runner (`run_ec2_monitor.sh`) with full CLI interface
+  - Command-line arguments for regions, instance IDs, tag filtering
+  - Optional metrics and volume information skipping for faster execution
+  - JSON and CSV output formats with optional file output
+  - AWS profile support and comprehensive error handling
+- **NEW**: Complete documentation (`monitors/ec2/README.md`) with usage examples
+- **FIXED**: Import issues in base_monitor.py for both absolute and relative imports
 
 #### Enhanced AWS System Status Monitoring
 - **ENHANCED**: `check-system-status` command with comprehensive AWS resource monitoring
