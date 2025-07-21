@@ -21,6 +21,7 @@ MENU_OPTIONS=(
     ["Push to ECR"]="push-ecr" 
     ["Deploy to App Runner"]="deploy-apprunner"
     ["Deploy to EKS"]="deploy-eks"
+    ["Check System Status"]="check-system-status"
     ["Generate Kubernetes Config"]="generate-k8s-config"
     ["Destroy Resources"]="destroy-resources"
     ["Exit"]="exit"
@@ -33,6 +34,7 @@ MENU_ORDER=(
     "Push to ECR"
     "Deploy to App Runner" 
     "Deploy to EKS"
+    "Check System Status"
     "Generate Kubernetes Config"
     "Destroy Resources"
     "Exit"
@@ -46,6 +48,7 @@ SCRIPT_PATHS=(
     ["push-ecr"]="${PROJECT_ROOT}/scripts/deploy/push-ecr.sh"
     ["deploy-apprunner"]="${PROJECT_ROOT}/scripts/deploy/deploy-apprunner.sh"
     ["deploy-eks"]="${PROJECT_ROOT}/scripts/deploy/deploy-eks.sh"
+    ["check-system-status"]="${PROJECT_ROOT}/scripts/monitoring/check_system_status.sh"
     ["generate-k8s-config"]="${PROJECT_ROOT}/scripts/deploy/generate-k8s-config.sh"
     ["destroy-resources"]="${PROJECT_ROOT}/scripts/infrastructure/destroy-resources.sh"
 )
@@ -71,6 +74,7 @@ COMMANDS:
     push-ecr           Push image to Amazon ECR
     deploy-apprunner   Deploy to AWS App Runner
     deploy-eks         Deploy to Amazon EKS
+    check-system-status Check AWS system status (EC2, ECS, EKS)
     generate-k8s-config Generate Kubernetes manifests
     destroy-resources  Destroy AWS resources
     exit              Exit the program

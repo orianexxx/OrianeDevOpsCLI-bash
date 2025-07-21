@@ -71,6 +71,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Script-specific parameter passing and argument validation
   - End-to-end workflow from menu selection to certificate generation
 
+### 🔍 Monitoring & System Status
+
+#### AWS System Status Monitoring
+- **NEW**: `check-system-status` command for comprehensive AWS resource monitoring
+  - EC2 instance status checking with instance details
+  - ECS service monitoring across all clusters
+  - EKS cluster and service status reporting
+  - Unified system health dashboard
+- **ADDED**: "Check System Status" as primary menu option in AWS CLI
+- **ENHANCED**: System status script supports selective monitoring:
+  - `ec2` - Monitor EC2 instances only
+  - `ecs` - Monitor ECS services only
+  - `all` - Comprehensive monitoring of all services
+- **INTEGRATED**: Non-interactive mode support for automated monitoring
+
 ### 🐛 Bug Fixes & Improvements
 
 #### Path Resolution Fixes
