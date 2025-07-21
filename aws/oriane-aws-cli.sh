@@ -350,13 +350,12 @@ parse_command_line() {
                 shift
                 ;;
             --*)
-                # For unknown options, pass them to the script if we already have an operation
-                if [[ -n "$operation" ]]; then
+                # Pass through script-specific options
+                remaining_args+=("$1")
+                # If the next argument exists and doesn't start with --, it's a value for this option
+                if [[ $# -gt 1 ]] && [[ ! "$2" =~ ^-- ]]; then
+                    shift
                     remaining_args+=("$1")
-                else
-                    error "Unknown option: $1"
-                    usage
-                    exit 1
                 fi
                 shift
                 ;;
