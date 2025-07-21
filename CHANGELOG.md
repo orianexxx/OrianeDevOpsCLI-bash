@@ -71,20 +71,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Script-specific parameter passing and argument validation
   - End-to-end workflow from menu selection to certificate generation
 
-### 🔍 Monitoring & System Status
+### 🔍 Monitoring \u0026 System Status
 
-#### AWS System Status Monitoring
-- **NEW**: `check-system-status` command for comprehensive AWS resource monitoring
-  - EC2 instance status checking with instance details
-  - ECS service monitoring across all clusters
-  - EKS cluster and service status reporting
-  - Unified system health dashboard
+#### Enhanced AWS System Status Monitoring
+- **ENHANCED**: `check-system-status` command with comprehensive AWS resource monitoring
+  - **NEW**: EKS cluster monitoring with version and endpoint information
+  - **IMPROVED**: EC2 instance monitoring with launch time and detailed formatting
+  - **ENHANCED**: ECS service monitoring with running/pending/desired counts across all clusters
+  - **ADDED**: AWS CLI validation and credential checking before operations
+  - **IMPROVED**: User-friendly logging with color-coded status messages
+  - **ENHANCED**: Automatic region detection and display
+  - **ADDED**: Graceful handling of missing resources or insufficient permissions
 - **ADDED**: "Check System Status" as primary menu option in AWS CLI
 - **ENHANCED**: System status script supports selective monitoring:
-  - `ec2` - Monitor EC2 instances only
-  - `ecs` - Monitor ECS services only
-  - `all` - Comprehensive monitoring of all services
-- **INTEGRATED**: Non-interactive mode support for automated monitoring
+  - `ec2` - Monitor EC2 instances with detailed status and launch times
+  - `eks` - Monitor EKS clusters with comprehensive cluster information
+  - `ecs` - Monitor ECS services with detailed service metrics
+  - `all` - Comprehensive monitoring of all AWS services
+- **INTEGRATED**: Non-interactive mode support with CLI flag filtering
+- **ADDED**: Comprehensive test suite (`test_monitoring.sh`) for validation of all monitoring functions
+- **IMPROVED**: Error handling with specific messages for common AWS access issues
 
 ### 🐛 Bug Fixes & Improvements
 
