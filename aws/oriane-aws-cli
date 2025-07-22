@@ -74,6 +74,29 @@ MENU_ORDER=(
     "Exit"
 )
 
+# Operation descriptions for enhanced help
+declare -A OPERATION_DESCRIPTIONS
+OPERATION_DESCRIPTIONS=(
+    ["Setup SSL & DNS"]="Configure SSL certificates and DNS settings for secure deployments"
+    ["Build Image"]="Build Docker container images for your applications"
+    ["Push to ECR"]="Push Docker images to Amazon Elastic Container Registry"
+    ["Deploy to App Runner"]="Deploy containerized applications using AWS App Runner"
+    ["Deploy to EKS"]="Deploy applications to Amazon Elastic Kubernetes Service clusters"
+    ["Generate Kubernetes Config"]="Generate Kubernetes manifests and configuration files"
+    ["Quick Deploy"]="Rapid deployment using predefined configurations and best practices"
+    ["Advanced AWS Monitoring"]="Set up comprehensive monitoring with CloudWatch and custom metrics"
+    ["Check System Status"]="Monitor and verify the health of your AWS resources and deployments"
+    ["Estimate Costs"]="Calculate and forecast AWS resource costs for your infrastructure"
+    ["Clone Environment"]="Replicate existing environments for testing or staging purposes"
+    ["Security Audit"]="Perform comprehensive security analysis of your AWS infrastructure"
+    ["Manage Resource Tags"]="Organize and manage AWS resource tags for better cost tracking"
+    ["Validate Configuration"]="Verify and validate your infrastructure and deployment configurations"
+    ["Operation History"]="View and manage historical operations and deployment logs"
+    ["Manage EKS IAM Permissions"]="Configure and manage IAM roles and permissions for EKS clusters"
+    ["Destroy Resources"]="Safely remove and clean up AWS resources to avoid unnecessary costs"
+    ["Exit"]="Exit the Oriane DevOps CLI interface"
+)
+
 # Script mappings
 declare -A SCRIPT_PATHS
 SCRIPT_PATHS=(
@@ -153,81 +176,84 @@ show_fzf_menu() {
     done
     
     echo "$options" | fzf \
-        --prompt="Oriane DevOps > " \
-        --header="Select an operation:" \
+        --prompt="Retro DevOps [38;2;0;255;0m[1m>[0m " \
+        --header="$RETRO_BOLD$RETRO_CYAN Select an operation:$RETRO_RESET" \
         --height=40% \
         --layout=reverse \
         --border \
-        --info=inline
-}
-
-# Function to display menu using whiptail
-show_whiptail_menu() {
-    local menu_items=()
-    local i=1
-    
-    for option in "${MENU_ORDER[@]}"; do
-        menu_items+=("$i" "$option")
-        ((i++))
-    done
-    
-    local choice
-    choice=$(whiptail \
-        --title "Oriane DevOps CLI" \
-        --menu "Select an operation:" \
-        15 60 8 \
-        "${menu_items[@]}" \
-        3>&1 1>&2 2>&3)
-    
-    if [[ -n "$choice" ]] && [[ "$choice" =~ ^[0-9]+$ ]] && [[ "$choice" -ge 1 ]] && [[ "$choice" -le "${#MENU_ORDER[@]}" ]]; then
-        echo "${MENU_ORDER[$((choice-1))]}"
-    fi
+        --info=inline \
+        --color="bg+:$RETRO_GRAY,bg:$RETRO_BLACK,hl:$RETRO_GREEN_PHOSPHOR,fg:$RETRO_WHITE"
 }
 
 # Function to display menu using text fallback
 show_text_menu() {
-    echo
-    info "Oriane DevOps CLI - Main Menu"
-    echo "======================================"
+    clear
+    # Source retro styles
+    source "${PROJECT_ROOT}/aws/scripts/utils/retro-style.sh"
+    
+    retro_banner "Oriane DevOps CLI" "Text Fallback Mode"
     
     local i=1
     for option in "${MENU_ORDER[@]}"; do
-        echo "  $i) $option"
+        retro_menu_item "$option" "normal" "$i"
         ((i++))
     done
     
     echo
-    echo -n "Select an option (1-${#MENU_ORDER[@]}): "
+    echo -ne "${RETRO_CYAN}Select an option (1-${#MENU_ORDER[@]}) or 'q' to quit: ${RETRO_RESET}"
     
     local choice
     read -r choice
     
-    if [[ "$choice" =~ ^[0-9]+$ ]] && [[ "$choice" -ge 1 ]] && [[ "$choice" -le "${#MENU_ORDER[@]}" ]]; then
-        echo "${MENU_ORDER[$((choice-1))]}"
-    else
-        error "Invalid selection. Please choose a number between 1 and ${#MENU_ORDER[@]}."
-        return 1
-    fi
+    case "$choice" in
+        [1-9]|1[0-9]|2[0-9])
+            if [[ "$choice" -ge 1 ]] && [[ "$choice" -le "${#MENU_ORDER[@]}" ]]; then
+                echo "${MENU_ORDER[$((choice-1))]}"
+                return 0
+            else
+                printf "${RETRO_RED}Invalid selection: $choice${RETRO_RESET}\n"
+                return 1
+            fi
+            ;;
+        "q"|"Q")
+            echo "Exit"
+            return 0
+            ;;
+        *)
+            printf "${RETRO_RED}Invalid selection. ${RETRO_RESET}Please choose a number between 1 and ${#MENU_ORDER[@]}.\n"
+            return 1
+            ;;
+    esac
 }
 
 # Function to display menu with fallback options
 show_menu() {
     local selection
     
-    # Try fzf first
-    if check_command "fzf"; then
-        debug "Using fzf for menu display"
-        selection=$(show_fzf_menu)
-    # Fallback to whiptail
-    elif check_command "whiptail"; then
-        debug "Using whiptail for menu display"
-        selection=$(show_whiptail_menu)
-    # Final fallback to text menu
-    else
-        debug "Using text fallback for menu display"
-        selection=$(show_text_menu)
+    # Try retro menu first (our new custom menu)
+    debug "Using retro menu for display"
+    source "${PROJECT_ROOT}/aws/scripts/utils/retro-menu.sh"
+    
+    # Check if we can use interactive retro menu
+    if [[ -t 0 ]] && [[ -t 1 ]] && [[ "$TERM" != "dumb" ]]; then
+        selection=$(show_retro_menu 2>/dev/null)
+        if [[ $? -eq 0 ]] && [[ -n "$selection" ]]; then
+            echo "$selection"
+            return 0
+        fi
     fi
     
+    # Fallback to retro text mode
+    debug "Falling back to retro text menu"
+    selection=$(show_retro_text_fallback)
+    if [[ $? -eq 0 ]] && [[ -n "$selection" ]]; then
+        echo "$selection"
+        return 0
+    fi
+    
+    # Final fallback to original text menu if retro fails
+    debug "Using original text fallback for menu display"
+    selection=$(show_text_menu)
     echo "$selection"
 }
 

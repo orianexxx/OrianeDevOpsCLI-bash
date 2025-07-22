@@ -1,10 +1,10 @@
 #!/bin/bash
 
 # =============================================================================
-# Oriane DevOps CLI - Main Program
+# Oriane DevOps CLI - Main Program (Retro Edition)
 # =============================================================================
 # Multi-cloud DevOps CLI with interactive cloud provider selection.
-# Provides unified interface for AWS and GCP operations.
+# Now featuring a retro-styled interface with an authentic terminal experience.
 #
 # Usage:
 #   ./oriane-devops-cli.sh           # Interactive cloud selection
@@ -32,52 +32,33 @@ else
     readonly GCP_CLI_PATH="${SCRIPT_DIR}/gcp/oriane-gcp-cli.sh"
 fi
 
-# Colors
-readonly CYAN='\033[0;36m'
-readonly GREEN='\033[0;32m'
-readonly YELLOW='\033[1;33m'
-readonly RED='\033[0;31m'
-readonly BOLD='\033[1m'
-readonly NC='\033[0m' # No Color
+# Retro Color Scheme and Menu System
+source "${SCRIPT_DIR}/aws/scripts/utils/retro-style.sh"
+source "${SCRIPT_DIR}/aws/scripts/utils/retro-menu.sh"
 
 # ASCII Art
 show_welcome() {
-    echo -e "${CYAN}"
-    cat << 'EOF'
-    ██████╗ ██████╗ ██╗ █████╗ ███╗   ██╗███████╗
-   ██╔═══██╗██╔══██╗██║██╔══██╗████╗  ██║██╔════╝
-   ██║   ██║██████╔╝██║███████║██╔██╗ ██║█████╗  
-   ██║   ██║██╔══██╗██║██╔══██║██║╚██╗██║██╔══╝  
-   ╚██████╔╝██║  ██║██║██║  ██║██║ ╚████║███████╗
-    ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝
-                                                  
-   ██████╗ ███████╗██╗   ██╗ ██████╗ ██████╗ ███████╗
-   ██╔══██╗██╔════╝██║   ██║██╔═══██╗██╔══██╗██╔════╝
-   ██║  ██║█████╗  ██║   ██║██║   ██║██████╔╝███████╗
-   ██║  ██║██╔══╝  ╚██╗ ██╔╝██║   ██║██╔═══╝ ╚════██║
-   ██████╔╝███████╗ ╚████╔╝ ╚██████╔╝██║     ███████║
-   ╚═════╝ ╚══════╝  ╚═══╝   ╚═════╝ ╚═╝     ╚══════╝
-EOF
-    echo -e "${NC}"
-    echo -e "${BOLD}${GREEN}    Production-grade DevOps CLI for Multi-Cloud Operations${NC}"
+    retro_banner "Oriane DevOps CLI" "Retro Styled Experience"
+    echo -e "${RETRO_BOLD}${RETRO_GREEN_PHOSPHOR}    Production-grade DevOps CLI for Multi-Cloud Operations${RETRO_RESET}"
     echo ""
 }
 
 # Usage information
 show_usage() {
-    echo "Usage: $(basename "$0") [CLOUD] [OPTIONS]"
+    retro_banner "Oriane DevOps CLI Usage" "Multi-Cloud Operations"
+    echo -e "${RETRO_BOLD}${RETRO_WHITE}Usage:${RETRO_RESET} $(basename "$0") [CLOUD] [OPTIONS]"
     echo ""
-    echo "Multi-cloud DevOps CLI with interactive cloud provider selection."
+    echo -e "${RETRO_CYAN}Multi-cloud DevOps CLI with interactive cloud provider selection.${RETRO_RESET}"
     echo ""
-    echo "Commands:"
-    echo "  aws        Launch AWS operations CLI"
-    echo "  gcp        Launch GCP operations CLI (Coming Soon)"
-    echo "  --help     Show this help message"
+    echo -e "${RETRO_BOLD}${RETRO_GREEN_PHOSPHOR}Commands:${RETRO_RESET}"
+    echo -e "  ${RETRO_AMBER}aws${RETRO_RESET}        Launch AWS operations CLI"
+    echo -e "  ${RETRO_AMBER}gcp${RETRO_RESET}        Launch GCP operations CLI (Coming Soon)"
+    echo -e "  ${RETRO_AMBER}--help${RETRO_RESET}     Show this help message"
     echo ""
-    echo "Examples:"
-    echo "  $(basename "$0")           # Interactive cloud selection menu"
-    echo "  $(basename "$0") aws       # Direct AWS CLI access"
-    echo "  $(basename "$0") gcp       # Direct GCP CLI access"
+    echo -e "${RETRO_BOLD}${RETRO_GREEN_PHOSPHOR}Examples:${RETRO_RESET}"
+    echo -e "  ${RETRO_WHITE}$(basename "$0")${RETRO_RESET}           # Interactive cloud selection menu"
+    echo -e "  ${RETRO_WHITE}$(basename "$0") aws${RETRO_RESET}       # Direct AWS CLI access"
+    echo -e "  ${RETRO_WHITE}$(basename "$0") gcp${RETRO_RESET}       # Direct GCP CLI access"
     echo ""
 }
 
@@ -85,25 +66,29 @@ show_usage() {
 show_cloud_menu() {
     show_welcome
     
-    echo -e "${BOLD}Select your cloud provider:${NC}"
-    echo ""
-    echo -e "  ${GREEN}1)${NC} ${BOLD}AWS${NC} - Amazon Web Services"
-    echo "     • Docker & ECR operations"
-    echo "     • EKS Kubernetes deployment"
-    echo "     • App Runner serverless containers"
-    echo "     • SSL Certificate & DNS management"
-    echo "     • Advanced monitoring with Python integration"
-    echo "     • Comprehensive reporting and alerting"
-    echo ""
-    echo -e "  ${YELLOW}2)${NC} ${BOLD}GCP${NC} - Google Cloud Platform ${RED}(Coming Soon)${NC}"
-    echo "     • AI model training workflows"
-    echo "     • Vertex AI integration"
-    echo "     • GKE ML workload orchestration"
-    echo "     • Cloud Run deployments"
-    echo ""
-    echo -e "  ${RED}0)${NC} Exit"
-    echo ""
-    echo -n "Select an option [0-2]: "
+    MENU_ORDER=(
+        "AWS - Amazon Web Services"
+        "GCP - Google Cloud Platform (Coming Soon)"
+        "Exit"
+    )
+    
+    while true; do
+        selection=$(show_retro_menu)
+        case "$selection" in
+            "AWS - Amazon Web Services")
+                handle_cloud_selection 1
+                ;;
+            "GCP - Google Cloud Platform (Coming Soon)")
+                handle_cloud_selection 2
+                ;;
+            "Exit")
+                handle_cloud_selection 0
+                ;;
+            *)
+                echo -e "${RETRO_RED}Invalid selection: $selection${RETRO_RESET}"
+                ;;
+        esac
+    done
 }
 
 # Handle cloud selection
@@ -113,34 +98,43 @@ handle_cloud_selection() {
     case "$choice" in
         1|aws)
             if [[ -f "$AWS_CLI_PATH" ]]; then
-                echo -e "${GREEN}Launching AWS CLI...${NC}"
+                clear
+                retro_loading_dots "Launching AWS CLI" 1 "$RETRO_CYAN"
                 echo ""
                 shift 2>/dev/null || true
                 bash "$AWS_CLI_PATH" "$@"
             else
-                echo -e "${RED}Error: AWS CLI not found at $AWS_CLI_PATH${NC}"
+                echo -e "${RETRO_RED}Error: AWS CLI not found at $AWS_CLI_PATH${RETRO_RESET}"
                 exit 1
             fi
             ;;
         2|gcp)
-            echo -e "${YELLOW}GCP CLI is coming soon!${NC}"
-            echo "This feature is currently in development and will include:"
-            echo "• AI model training workflows for Oriane AI models"
-            echo "• Vertex AI pipeline automation"
-            echo "• Advanced ML workload orchestration on GKE"
+            clear
+            retro_banner "GCP CLI Status" "Coming Soon"
+            echo -e "${RETRO_AMBER}GCP CLI is coming soon!${RETRO_RESET}"
+            echo ""
+            echo -e "${RETRO_WHITE}This feature is currently in development and will include:${RETRO_RESET}"
+            echo -e "${RETRO_CYAN}• AI model training workflows for Oriane AI models${RETRO_RESET}"
+            echo -e "${RETRO_CYAN}• Vertex AI pipeline automation${RETRO_RESET}"
+            echo -e "${RETRO_CYAN}• Advanced ML workload orchestration on GKE${RETRO_RESET}"
             echo ""
             if [[ -f "$GCP_CLI_PATH" ]]; then
+                retro_loading_dots "Launching GCP CLI (Beta)" 1 "$RETRO_ORANGE"
                 bash "$GCP_CLI_PATH" "$@"
             else
-                echo "Stay tuned for updates!"
+                echo -e "${RETRO_GREEN_PHOSPHOR}Stay tuned for updates!${RETRO_RESET}"
+                sleep 2
+                return 0
             fi
             ;;
         0)
-            echo -e "${GREEN}Thanks for using Oriane DevOps CLI!${NC}"
+            clear
+            retro_banner "Goodbye" "Thanks for using Oriane DevOps CLI"
+            echo -e "${RETRO_GREEN_PHOSPHOR}Thanks for using Oriane DevOps CLI!${RETRO_RESET}"
             exit 0
             ;;
         *)
-            echo -e "${RED}Invalid selection: $choice${NC}"
+            echo -e "${RETRO_RED}Invalid selection: $choice${RETRO_RESET}"
             echo "Please choose 0, 1, or 2."
             exit 1
             ;;
@@ -163,7 +157,7 @@ main() {
                 exit 0
                 ;;
             *)
-                echo -e "${RED}Unknown command: $1${NC}"
+                echo -e "${RETRO_RED:-\033[0;31m}Unknown command: $1${RETRO_RESET:-\033[0m}"
                 echo ""
                 show_usage
                 exit 1
@@ -172,9 +166,6 @@ main() {
     else
         # Interactive mode
         show_cloud_menu
-        local choice
-        read -r choice
-        handle_cloud_selection "$choice"
     fi
 }
 

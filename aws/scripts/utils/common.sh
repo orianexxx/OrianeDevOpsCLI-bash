@@ -6,6 +6,25 @@
 
 set -euo pipefail
 
+# Global script directory (absolute path)
+readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# For AWS CLI structure, go up two more levels to get to the real project root
+readonly PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+readonly UTILS_DIR="${SCRIPT_DIR}/utils"
+
+# Source all retro utility modules
+source "${UTILS_DIR}/retro-style.sh"
+source "${UTILS_DIR}/retro-prompts.sh"
+source "${UTILS_DIR}/retro-messages.sh"
+source "${UTILS_DIR}/retro-progress.sh"
+
+# New Retro Color Aliases
+readonly RETRO_ERROR_COLOR='${RETRO_AMBER}'
+readonly RETRO_WARN_COLOR='${RETRO_ORANGE}'
+readonly RETRO_SUCCESS_COLOR='${RETRO_GREEN_PHOSPHOR}'
+readonly RETRO_INFO_COLOR='${RETRO_CYAN}'
+readonly RETRO_DEBUG_COLOR='${RETRO_MAGENTA}'
+
 # Color constants for better terminal output
 readonly RED='\033[0;31m'
 readonly GREEN='\033[0;32m'
@@ -16,11 +35,6 @@ readonly CYAN='\033[0;36m'
 readonly WHITE='\033[1;37m'
 readonly NC='\033[0m' # No Color
 
-# Global script directory (absolute path)
-readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-# For AWS CLI structure, go up two more levels to get to the real project root
-readonly PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-readonly UTILS_DIR="${SCRIPT_DIR}/utils"
 
 # Logging functions
 log() {
@@ -30,24 +44,24 @@ log() {
     
     case "${level}" in
         "ERROR")
-            echo -e "${RED}[${timestamp}] [ERROR] ${message}${NC}" >&2
+            echo -e "${RETRO_ERROR_COLOR}[${timestamp}] [ERROR] ${message}${RETRO_RESET}" 2
             ;;
         "WARN"|"WARNING")
-            echo -e "${YELLOW}[${timestamp}] [WARN] ${message}${NC}" >&2
+            echo -e "${RETRO_WARN_COLOR}[${timestamp}] [WARN] ${message}${RETRO_RESET}" 2
             ;;
         "SUCCESS")
-            echo -e "${GREEN}[${timestamp}] [SUCCESS] ${message}${NC}"
+            echo -e "${RETRO_SUCCESS_COLOR}[${timestamp}] [SUCCESS] ${message}${RETRO_RESET}"
             ;;
         "INFO")
-            echo -e "${BLUE}[${timestamp}] [INFO] ${message}${NC}"
+            echo -e "${RETRO_INFO_COLOR}[${timestamp}] [INFO] ${message}${RETRO_RESET}"
             ;;
         "DEBUG")
             if [[ "${DEBUG:-}" == "true" ]]; then
-                echo -e "${PURPLE}[${timestamp}] [DEBUG] ${message}${NC}" >&2
+                echo -e "${RETRO_DEBUG_COLOR}[${timestamp}] [DEBUG] ${message}${RETRO_RESET}" 2
             fi
             ;;
         *)
-            echo -e "${WHITE}[${timestamp}] ${level} ${message}${NC}"
+            echo -e "${RETRO_WHITE}[${timestamp}] ${level} ${message}${RETRO_RESET}"
             ;;
     esac
 }
@@ -183,46 +197,14 @@ require_commands() {
     debug "All required commands are available: ${commands[*]}"
 }
 
-# User confirmation prompt
+# User confirmation prompt (retro-styled)
 confirm() {
     local message="${1:-Are you sure?}"
     local default="${2:-n}"
-    local response
+    local style="${3:-simple}"  # simple, banner, box
     
-    if [[ "${FORCE:-false}" == "true" ]] || [[ "${YES:-false}" == "true" ]]; then
-        info "Auto-confirming: ${message}"
-        return 0
-    fi
-    
-    while true; do
-        if [[ "${default}" == "y" ]]; then
-            echo -ne "${CYAN}${message} [Y/n]: ${NC}"
-        else
-            echo -ne "${CYAN}${message} [y/N]: ${NC}"
-        fi
-        
-        read -r response
-        response=${response,,} # Convert to lowercase
-        
-        case "${response}" in
-            "y"|"yes")
-                return 0
-                ;;
-            "n"|"no")
-                return 1
-                ;;
-            "")
-                if [[ "${default}" == "y" ]]; then
-                    return 0
-                else
-                    return 1
-                fi
-                ;;
-            *)
-                warn "Please answer yes (y) or no (n)"
-                ;;
-        esac
-    done
+    # Use the retro_confirm function for consistent styling
+    retro_confirm "$message" "$default" "$style"
 }
 
 # Confirm or exit
@@ -426,16 +408,7 @@ print_header() {
     local script_name="${1:-$(basename "${0}")}"
     local description="${2:-}"
     
-    echo -e "${WHITE}"
-    echo "=============================================="
-    echo "  ${script_name}"
-    if [[ -n "${description}" ]]; then
-        echo "  ${description}"
-    fi
-    echo "  Started: $(date)"
-    echo "  PWD: $(pwd)"
-    echo "=============================================="
-    echo -e "${NC}"
+    retro_banner "${script_name}" "${description}"
 }
 
 # Validate script is being run from correct directory
