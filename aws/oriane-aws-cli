@@ -38,6 +38,8 @@ MENU_OPTIONS=(
     ["Deploy to App Runner"]="deploy-apprunner"
     ["Deploy to EKS"]="deploy-eks"
     ["Generate Kubernetes Config"]="generate-k8s-config"
+    ["Advanced AWS Monitoring"]="advanced-monitoring"
+    ["Check System Status"]="check-system-status"
     ["Manage EKS IAM Permissions"]="manage-eks-permissions"
     ["Destroy Resources"]="destroy-resources"
     ["Exit"]="exit"
@@ -51,6 +53,8 @@ MENU_ORDER=(
     "Deploy to App Runner" 
     "Deploy to EKS"
     "Generate Kubernetes Config"
+    "Advanced AWS Monitoring"
+    "Check System Status"
     "Manage EKS IAM Permissions"
     "Destroy Resources"
     "Exit"
@@ -65,6 +69,8 @@ SCRIPT_PATHS=(
     ["deploy-apprunner"]="${PROJECT_ROOT}/scripts/deploy/deploy-apprunner.sh"
     ["deploy-eks"]="${PROJECT_ROOT}/scripts/deploy/deploy-eks.sh"
     ["generate-k8s-config"]="${PROJECT_ROOT}/scripts/deploy/generate-k8s-config.sh"
+    ["advanced-monitoring"]="${PROJECT_ROOT}/scripts/monitoring/comprehensive-monitor.sh"
+    ["check-system-status"]="${PROJECT_ROOT}/scripts/monitoring/check_system_status.sh"
     ["destroy-resources"]="${PROJECT_ROOT}/scripts/infrastructure/destroy-resources.sh"
 )
 
@@ -84,14 +90,16 @@ OPTIONS:
     --help, -h          Show this help message
 
 COMMANDS:
-    setup-ssl-dns      Setup SSL certificates and DNS configuration
-    build-image         Build Docker image
-    push-ecr           Push image to Amazon ECR
-    deploy-apprunner   Deploy to AWS App Runner
-    deploy-eks         Deploy to Amazon EKS
-    generate-k8s-config Generate Kubernetes manifests
-    destroy-resources  Destroy AWS resources
-    exit              Exit the program
+    setup-ssl-dns         Setup SSL certificates and DNS configuration
+    build-image            Build Docker image
+    push-ecr              Push image to Amazon ECR
+    deploy-apprunner      Deploy to AWS App Runner
+    deploy-eks            Deploy to Amazon EKS
+    generate-k8s-config   Generate Kubernetes manifests
+    advanced-monitoring   Advanced AWS monitoring with Python integration
+    check-system-status   Check AWS system status and resources
+    destroy-resources     Destroy AWS resources
+    exit                  Exit the program
 
 EXAMPLES:
     # Interactive mode (default)
