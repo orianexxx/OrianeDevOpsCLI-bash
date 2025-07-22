@@ -1,0 +1,15 @@
+{
+  "services": "lambda,ec2,ecs,rds",
+  "regions": "us-east-1,us-west-2,eu-west-1",
+  "profile": "production",
+  "output_dir": "reports/batch",
+  "output_format": "json",
+  "parallel": true,
+  "include_metrics": true,
+  "description": "Batch configuration for production monitoring",
+  "metadata": {
+    "created_by": "OrianeCLI",
+    "version": "1.0",
+    "usage": "Comprehensive monitoring of core AWS services across primary regions"
+  }
+}

@@ -175,9 +175,342 @@ kubernetes/
 - **Health Checks**: Liveness and readiness probes
 - **SSL/TLS**: HTTPS termination at load balancer
 
-## Author
+## Enhanced AWS Monitoring
 
-**Alex Colls**
+### Overview
+
+Oriane DevOps CLI now includes comprehensive AWS monitoring capabilities powered by Python integration, providing real-time monitoring, advanced reporting, and intelligent alerting across 13+ AWS services. This enhanced monitoring system builds upon the existing basic monitoring while offering production-grade features for enterprise environments.
+
+### Key Features
+
+#### 🔍 **Comprehensive Service Coverage**
+- **Compute Services**: EC2, Lambda, Batch, App Runner
+- **Container Services**: ECS, ECR, EKS
+- **Database Services**: DynamoDB, Aurora SQL, Aurora NoSQL, RDS
+- **Storage & CDN**: S3 buckets and objects
+- **Networking**: VPC, Route53, security groups
+- **Messaging**: SQS queues and dead letter queues
+- **Developer Tools**: Amplify applications
+- **Identity & Access**: IAM (via Python system)
+
+#### 📊 **Advanced Reporting & Analytics**
+- **Interactive HTML Dashboards**: Beautiful, responsive dashboards with charts and visual analytics
+- **Multi-Format Exports**: JSON, CSV, Excel, PDF, XML, YAML, Markdown support
+- **Historical Analysis**: Trend tracking, performance comparisons, and reliability metrics
+- **Cost Analysis**: Service cost breakdowns and optimization recommendations
+- **Executive Summaries**: High-level reports for stakeholders
+
+#### 🚨 **Intelligent Alerting**
+- **Multi-Channel Notifications**: Email, Slack, Microsoft Teams, SNS integration
+- **Threshold-Based Alerting**: Configurable thresholds for all monitored metrics
+- **Smart Alert Grouping**: Reduce noise with intelligent alert correlation
+- **Escalation Policies**: Multi-tier escalation with time-based triggers
+- **Custom Alert Templates**: Branded notification templates
+
+#### ⏰ **Automated Scheduling**
+- **Cron-Based Execution**: Flexible scheduling with cleanup and error handling
+- **Multi-Environment Support**: Different schedules for dev/staging/production
+- **Report Automation**: Automated report generation and distribution
+- **Maintenance Windows**: Schedule monitoring during maintenance periods
+
+### Enhanced Monitoring Usage
+
+#### Basic Enhanced Monitoring
+```bash
+# Access enhanced monitoring through system status
+oriane-aws-cli
+# Select "Monitor System Status" from menu, then choose "enhanced"
+
+# Or use direct enhanced monitoring command
+aws/scripts/monitoring/check_system_status.sh enhanced
+
+# Monitor specific services with enhanced features
+aws/scripts/monitoring/check_system_status.sh enhanced --service lambda,ec2,dynamodb
+```
+
+#### Multi-Region Monitoring
+```bash
+# Monitor across multiple AWS regions
+check_system_status.sh enhanced --regions us-east-1,us-west-2,eu-west-1
+
+# Regional compliance monitoring
+check_system_status.sh enhanced --regions eu-west-1,eu-central-1 --profile eu-production
+```
+
+#### Advanced Report Generation
+```bash
+# Generate interactive HTML reports
+check_system_status.sh enhanced --format html --output-dir /tmp/reports
+
+# Include CloudWatch metrics in reports
+check_system_status.sh enhanced --include-metrics --format all
+
+# Executive summary reports
+aws-service-monitor/generate_report.sh --template summary --title "Monthly Status Report"
+```
+
+#### Comprehensive Monitoring Interface
+```bash
+# Access the comprehensive monitoring center
+aws/scripts/monitoring/comprehensive-monitor.sh
+
+# Features include:
+# - Service selection menu (13+ services)
+# - Report generation in multiple formats
+# - Scheduling and alerting configuration
+# - Historical analysis and trends
+# - Interactive dashboard generation
+```
+
+### Configuration Options
+
+#### Enhanced Monitoring Configuration (`.env`)
+```bash
+# Enhanced Monitoring Configuration
+ENABLE_ENHANCED_MONITORING=true
+MONITORING_MODE=comprehensive    # basic, enhanced, comprehensive
+
+# Python Monitoring System
+PYTHON_MONITOR_ENV=python-monitor-env
+MONITOR_LOG_LEVEL=INFO
+MONITOR_PARALLEL_EXECUTION=true
+
+# Alerting Configuration
+ALERT_EMAIL_ENABLED=true
+ALERT_EMAIL_RECIPIENTS="ops@company.com,admin@company.com"
+ALERT_SLACK_WEBHOOK="https://hooks.slack.com/services/..."
+ALERT_SNS_TOPIC_ARN="arn:aws:sns:us-east-1:123456789012:alerts"
+
+# Thresholds (examples)
+EC2_CPU_THRESHOLD=80              # CPU utilization percentage
+LAMBDA_ERROR_RATE_THRESHOLD=5     # Error rate percentage
+DYNAMODB_READ_THROTTLE_THRESHOLD=10  # Throttled read requests
+RDS_CONNECTION_THRESHOLD=80       # Database connection percentage
+
+# Scheduling Configuration
+MONITORING_SCHEDULE_ENABLED=true
+MONITORING_CRON_EXPRESSION="0 */15 * * *"  # Every 15 minutes
+REPORT_SCHEDULE="0 8 * * 1"               # Weekly reports on Monday 8 AM
+
+# Output Configuration
+REPORT_OUTPUT_DIR="./reports"
+REPORT_RETENTION_DAYS=90
+EXPORT_FORMATS="json,csv,html"     # Supported: json,csv,html,excel,pdf,xml,yaml,md
+```
+
+#### Service-Specific Configuration
+```bash
+# Lambda Monitoring
+LAMBDA_INCLUDE_LOGS=true
+LAMBDA_LOG_RETENTION_HOURS=24
+
+# EC2 Monitoring
+EC2_INCLUDE_CLOUDWATCH=true
+EC2_DETAILED_MONITORING=true
+
+# Database Monitoring
+DB_PERFORMANCE_INSIGHTS=true
+DB_SLOW_QUERY_THRESHOLD=1000      # milliseconds
+
+# Container Monitoring
+ECS_INCLUDE_TASK_DEFINITION=true
+EKS_INCLUDE_POD_METRICS=true
+```
+
+### Migration Guide: Basic to Enhanced Monitoring
+
+#### Phase 1: Setup Enhanced System
+```bash
+# 1. Install Python monitoring dependencies
+aws/scripts/monitoring/setup-python-monitor.sh
+
+# 2. Verify enhanced monitoring availability
+aws/scripts/monitoring/check_system_status.sh --help
+# Should show 'enhanced' option in usage
+
+# 3. Test enhanced monitoring
+aws/scripts/monitoring/check_system_status.sh enhanced --service lambda --dry-run
+```
+
+#### Phase 2: Gradual Migration
+```bash
+# Start with enhanced monitoring for specific services
+check_system_status.sh enhanced --service lambda,ec2
+
+# Compare outputs with basic monitoring
+check_system_status.sh ec2        # Basic mode
+check_system_status.sh enhanced --service ec2  # Enhanced mode
+
+# Gradually add more services
+check_system_status.sh enhanced --service lambda,ec2,ecs,dynamodb
+```
+
+#### Phase 3: Full Enhanced Deployment
+```bash
+# Configure comprehensive monitoring
+cp aws-service-monitor/.env.example .env
+# Edit .env with your specific configurations
+
+# Setup automated scheduling
+aws-service-monitor/scripts/schedule_monitoring.sh --setup
+
+# Configure alerting
+aws-service-monitor/reporting/alerting.py --configure
+
+# Enable full enhanced monitoring
+check_system_status.sh enhanced  # All services
+```
+
+### Backward Compatibility
+
+#### Existing Commands Continue to Work
+```bash
+# All basic monitoring commands remain unchanged
+check_system_status.sh            # Still works as before
+check_system_status.sh ec2        # Basic EC2 monitoring
+check_system_status.sh --non-interactive  # Non-interactive basic mode
+
+# CLI menu integration remains the same
+oriane-aws-cli                    # Access through main menu
+# "Monitor System Status" option provides both basic and enhanced modes
+```
+
+#### Gradual Adoption Strategy
+- **Default Behavior**: Basic monitoring remains the default
+- **Opt-in Enhanced**: Use `enhanced` keyword to access advanced features
+- **Fallback Protection**: Enhanced monitoring gracefully falls back to basic if Python system unavailable
+- **Same Interface**: CLI menu structure remains identical
+- **Configuration Compatibility**: Existing `.env` configurations continue to work
+
+### Advanced Usage Examples
+
+#### Production Environment Monitoring
+```bash
+# Comprehensive production monitoring with all features
+check_system_status.sh enhanced \
+  --profile production \
+  --regions us-east-1,us-west-2 \
+  --include-metrics \
+  --format html \
+  --output-dir /var/reports/production
+
+# Automated monitoring with Slack alerts
+MONITORING_MODE=comprehensive \
+ALERT_SLACK_WEBHOOK="https://hooks.slack.com/..." \
+  aws-service-monitor/run_all_monitors.sh
+```
+
+#### Development Environment Setup
+```bash
+# Development monitoring with basic services
+check_system_status.sh enhanced \
+  --service lambda,ec2,dynamodb \
+  --format json \
+  --profile dev
+
+# Cost-optimized monitoring (sequential execution)
+check_system_status.sh enhanced --sequential --service lambda,ecs
+```
+
+#### Compliance and Auditing
+```bash
+# Generate compliance reports
+aws-service-monitor/generate_report.sh \
+  --template detailed \
+  --format pdf,excel \
+  --title "Q1 AWS Infrastructure Audit"
+
+# Historical trend analysis
+aws-service-monitor/reporting/historical_analyzer.py \
+  --days 90 \
+  --services all \
+  --export-trends
+```
+
+#### Custom Dashboard Generation
+```bash
+# Interactive HTML dashboards
+aws-service-monitor/reporting/dashboard_generator.py \
+  --template executive \
+  --include-charts \
+  --output-dir ./dashboards
+
+# Real-time monitoring dashboard
+comprehensive-monitor.sh
+# Select "Interactive Dashboard" from menu
+```
+
+### Integration with CI/CD Pipelines
+
+```yaml
+# GitHub Actions Example
+name: AWS Infrastructure Monitoring
+on:
+  schedule:
+    - cron: '0 8 * * 1'  # Weekly monitoring
+  workflow_dispatch:
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: Setup AWS credentials
+      uses: aws-actions/configure-aws-credentials@v1
+      with:
+        aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+        aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        aws-region: us-east-1
+    
+    - name: Run Enhanced Monitoring
+      run: |
+        aws/scripts/monitoring/setup-python-monitor.sh
+        aws/scripts/monitoring/check_system_status.sh enhanced \
+          --non-interactive \
+          --format html,json \
+          --output-dir ./monitoring-reports
+    
+    - name: Upload Reports
+      uses: actions/upload-artifact@v2
+      with:
+        name: monitoring-reports
+        path: ./monitoring-reports/
+```
+
+### Troubleshooting Enhanced Monitoring
+
+#### Common Issues and Solutions
+```bash
+# Python environment issues
+aws/scripts/monitoring/setup-python-monitor.sh --force
+
+# Missing dependencies
+python3 -m pip install -r aws-service-monitor/requirements.txt
+
+# AWS credentials validation
+aws-service-monitor/scripts/validate_aws_setup.sh
+
+# Debug mode for detailed logging
+DEBUG=true check_system_status.sh enhanced --service lambda
+```
+
+#### Performance Optimization
+```bash
+# Use parallel execution for faster monitoring (default)
+check_system_status.sh enhanced --parallel
+
+# Use sequential for resource-constrained environments
+check_system_status.sh enhanced --sequential
+
+# Monitor specific services only
+check_system_status.sh enhanced --service ec2,lambda  # Faster than 'all'
+```
+
+---
+
+## Contributors
+
+Alex Colls
 
 ---
 

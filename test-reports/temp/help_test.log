@@ -1,0 +1,41 @@
+AWS Monitor Wrapper Script
+
+Usage: aws-monitor-wrapper.sh [COMMAND] [OPTIONS]
+
+Commands:
+    all                    Run all monitors (default)
+    service SERVICE        Run specific service monitor(s)
+    quick                  Run quick monitoring (essential services only)
+    full                   Run full monitoring with all metrics
+    list                   List available services
+    status                 Show system status and dependencies
+    help                   Show this help message
+
+Options:
+    --regions REGIONS      Comma-separated list of AWS regions
+    --profile PROFILE      AWS profile to use
+    --parallel             Run monitors in parallel (default)
+    --sequential           Run monitors sequentially
+    --output-dir DIR       Output directory for reports
+    --output-format FORMAT Output format: json, csv, html, or all (default: all)
+    --log-level LEVEL      Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+    --include-metrics      Include CloudWatch metrics in monitoring
+    --no-metrics           Exclude CloudWatch metrics
+    --dry-run             Show what would be executed without running
+    --debug               Enable debug output
+
+Environment Variables:
+    AWS_PROFILE           Default AWS profile
+    AWS_REGION            Default AWS region
+    OUTPUT_FORMAT         Default output format
+    LOG_LEVEL             Default log level
+    DEBUG                 Enable debug mode
+
+Examples:
+    aws-monitor-wrapper.sh all
+    aws-monitor-wrapper.sh service lambda
+    aws-monitor-wrapper.sh service "lambda,ec2,rds"
+    aws-monitor-wrapper.sh quick --regions us-east-1
+    aws-monitor-wrapper.sh full --parallel --output-format html
+    aws-monitor-wrapper.sh all --profile dev --output-dir /tmp/reports
+

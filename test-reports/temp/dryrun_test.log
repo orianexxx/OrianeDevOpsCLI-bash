@@ -1,0 +1,4 @@
+[1;33m[WARNING][0m Virtual environment not found: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/monitoring/../../../aws-service-monitor/aws-monitor-env
+[1;33m[WARNING][0m Continuing with system Python
+[0;34m[INFO][0m Executing: python3 /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/monitoring/../../../aws-service-monitor/main.py
+[1;33m[WARNING][0m DRY RUN - Would execute: python3 /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/monitoring/../../../aws-service-monitor/main.py

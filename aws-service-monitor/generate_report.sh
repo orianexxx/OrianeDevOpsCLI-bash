@@ -39,6 +39,9 @@ PROFILE=""
 SERVICES=""
 TITLE=""
 QUIET=false
+NON_INTERACTIVE=false
+JSON_OUTPUT=false
+EXIT_CODES=false
 
 # Function to print colored output
 log_info() {
@@ -88,6 +91,9 @@ Options:
     --title TITLE           Custom report title
     --open                  Open generated HTML report in browser
     --quiet                 Suppress non-essential output
+    --non-interactive       Run in non-interactive mode for automation
+    --json-output           Output status in JSON format for programmatic consumption
+    --exit-codes            Enable proper exit codes for CI/CD integration
 
 Fresh Mode Options:
     --regions REGIONS       Comma-separated list of AWS regions
@@ -651,6 +657,18 @@ parse_arguments() {
                 ;;
             --quiet)
                 QUIET=true
+                shift
+                ;;
+            --non-interactive)
+                NON_INTERACTIVE=true
+                shift
+                ;;
+            --json-output)
+                JSON_OUTPUT=true
+                shift
+                ;;
+            --exit-codes)
+                EXIT_CODES=true
                 shift
                 ;;
             --help|-h)

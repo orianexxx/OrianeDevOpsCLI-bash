@@ -37,22 +37,42 @@ INCLUDE_METRICS=true
 DRY_RUN=false
 QUIET=false
 SERVICES=""
+NON_INTERACTIVE=false
+JSON_OUTPUT=false
+EXIT_CODES=false
+BATCH_CONFIG=""
 
-# Function to print colored output
+# Function to print colored output with JSON support
 log_info() {
-    [ "$QUIET" = false ] && echo -e "${BLUE}[INFO]${NC} $1"
+    if [[ "$JSON_OUTPUT" == "true" && "$QUIET" != "true" ]]; then
+        echo '{"level":"info","message":"'$1'","timestamp":"'$(date -Iseconds)'"}'
+    elif [[ "$QUIET" != "true" ]]; then
+        echo -e "${BLUE}[INFO]${NC} $1"
+    fi
 }
 
 log_success() {
-    echo -e "${GREEN}[SUCCESS]${NC} $1"
+    if [[ "$JSON_OUTPUT" == "true" ]]; then
+        echo '{"level":"success","message":"'$1'","timestamp":"'$(date -Iseconds)'"}'
+    else
+        echo -e "${GREEN}[SUCCESS]${NC} $1"
+    fi
 }
 
 log_warning() {
-    echo -e "${YELLOW}[WARNING]${NC} $1"
+    if [[ "$JSON_OUTPUT" == "true" ]]; then
+        echo '{"level":"warning","message":"'$1'","timestamp":"'$(date -Iseconds)'"}' >&2
+    else
+        echo -e "${YELLOW}[WARNING]${NC} $1" >&2
+    fi
 }
 
 log_error() {
-    echo -e "${RED}[ERROR]${NC} $1"
+    if [[ "$JSON_OUTPUT" == "true" ]]; then
+        echo '{"level":"error","message":"'$1'","timestamp":"'$(date -Iseconds)'"}' >&2
+    else
+        echo -e "${RED}[ERROR]${NC} $1" >&2
+    fi
 }
 
 log_section() {
@@ -62,7 +82,7 @@ log_section() {
 
 # Function to show usage
 usage() {
-    cat << EOF
+    cat <<EOF
 AWS Service Monitor - Run All Monitors Script
 
 Usage: $0 [OPTIONS]
@@ -78,9 +98,21 @@ Options:
     --no-metrics            Skip CloudWatch metrics collection
     --dry-run               Show what would be executed without running
     --quiet                 Suppress non-essential output
+    --non-interactive       Run in non-interactive mode for automation
+    --json-output           Output results in JSON format for programmatic consumption
+    --exit-codes            Enable proper exit codes for CI/CD integration
+    --batch-config FILE     Configuration file for batch monitoring
     --help                  Show this help message
 
-Examples:
+Automation Examples:
+    # Non-interactive mode for CI/CD
+    $0 --non-interactive --exit-codes --json-output
+    $0 --services lambda,ec2 --non-interactive --quiet
+    
+    # Batch monitoring with configuration file
+    $0 --batch-config config/monitoring.json --non-interactive
+    
+Interactive Examples:
     $0                                          # Run all monitors with defaults
     $0 --regions us-east-1,eu-west-1           # Multiple regions
     $0 --services lambda,ec2,ecs               # Specific services only
@@ -91,6 +123,13 @@ Examples:
 Available Services:
     lambda, ec2, ecs, dynamodb, sqs, vpc, route53, amplify,
     batch, apprunner, aurora_sql, aurora_nosql, ecr
+
+Exit Codes (when --exit-codes is enabled):
+    0 - Success
+    1 - Success with warnings
+    2 - General error
+    3 - Monitoring failure
+    130 - Interrupted by user
 
 EOF
 }
@@ -247,6 +286,109 @@ run_monitoring() {
     fi
 }
 
+# Function to load batch configuration
+load_batch_configuration() {
+    local config_file="$1"
+    
+    if [[ ! -f "$config_file" ]]; then
+        log_error "Batch configuration file not found: $config_file"
+        return 1
+    fi
+    
+    log_info "Loading batch configuration from: $config_file"
+    
+    if command -v jq >/dev/null 2>&1; then
+        # Load services
+        local batch_services
+        batch_services=$(jq -r '.services // empty' "$config_file" 2>/dev/null)
+        if [[ -n "$batch_services" ]]; then
+            SERVICES="$batch_services"
+        fi
+        
+        # Load regions
+        local batch_regions
+        batch_regions=$(jq -r '.regions // empty' "$config_file" 2>/dev/null)
+        if [[ -n "$batch_regions" ]]; then
+            REGIONS="$batch_regions"
+        fi
+        
+        # Load profile
+        local batch_profile
+        batch_profile=$(jq -r '.profile // empty' "$config_file" 2>/dev/null)
+        if [[ -n "$batch_profile" ]]; then
+            PROFILE="$batch_profile"
+        fi
+        
+        # Load output configuration
+        local batch_output_dir
+        batch_output_dir=$(jq -r '.output_dir // empty' "$config_file" 2>/dev/null)
+        if [[ -n "$batch_output_dir" ]]; then
+            OUTPUT_DIR="$batch_output_dir"
+        fi
+        
+        local batch_output_format
+        batch_output_format=$(jq -r '.output_format // empty' "$config_file" 2>/dev/null)
+        if [[ -n "$batch_output_format" ]]; then
+            OUTPUT_FORMAT="$batch_output_format"
+        fi
+        
+        # Load execution options
+        local batch_parallel
+        batch_parallel=$(jq -r '.parallel // empty' "$config_file" 2>/dev/null)
+        if [[ "$batch_parallel" == "false" ]]; then
+            PARALLEL=false
+        fi
+        
+        local batch_metrics
+        batch_metrics=$(jq -r '.include_metrics // empty' "$config_file" 2>/dev/null)
+        if [[ "$batch_metrics" == "false" ]]; then
+            INCLUDE_METRICS=false
+        fi
+        
+        log_success "Batch configuration loaded successfully"
+    else
+        log_warning "jq not available, cannot parse JSON config file"
+        return 1
+    fi
+}
+
+# Function to handle exit codes for CI/CD integration
+handle_exit_codes() {
+    local exit_code=$1
+    local results_file="$2"
+    
+    if [[ "$EXIT_CODES" != "true" ]]; then
+        return $exit_code
+    fi
+    
+    # Enhanced exit code handling for CI/CD integration
+    case $exit_code in
+        0)
+            if [[ -n "$results_file" && -f "$results_file" && "$JSON_OUTPUT" == "true" ]]; then
+                # Check if there are any warnings or partial failures
+                if command -v jq >/dev/null 2>&1; then
+                    local warning_count
+                    warning_count=$(jq -r '.summary.warnings // 0' "$results_file" 2>/dev/null || echo "0")
+                    if [[ "$warning_count" -gt 0 ]]; then
+                        log_warning "Monitoring completed with $warning_count warnings"
+                        return 1  # Warning exit code
+                    fi
+                fi
+            fi
+            return 0  # Success
+            ;;
+        1)
+            return 2  # General error
+            ;;
+        130)
+            return 130  # Interrupted by user
+            ;;
+        *)
+            return 3  # Monitoring failure
+            ;;
+    esac
+}
+
 # Function to parse command line arguments
 parse_arguments() {
     while [[ $# -gt 0 ]]; do
@@ -291,6 +433,23 @@ parse_arguments() {
                 QUIET=true
                 shift
                 ;;
+            --non-interactive)
+                NON_INTERACTIVE=true
+                shift
+                ;;
+            --json-output)
+                JSON_OUTPUT=true
+                OUTPUT_FORMAT="json"
+                shift
+                ;;
+            --exit-codes)
+                EXIT_CODES=true
+                shift
+                ;;
+            --batch-config)
+                BATCH_CONFIG="$2"
+                shift 2
+                ;;
             --help|-h)
                 usage
                 exit 0
@@ -315,25 +474,66 @@ main() {
     # Handle interruption gracefully
     trap handle_interrupt INT
     
-    log_section "AWS Service Monitor - All Monitors"
+    # In non-interactive mode, suppress headers
+    if [[ "$NON_INTERACTIVE" != "true" ]]; then
+        log_section "AWS Service Monitor - All Monitors"
+    fi
     
     # Parse arguments
     parse_arguments "$@"
     
+    # Load batch configuration if specified
+    if [[ -n "$BATCH_CONFIG" ]]; then
+        if ! load_batch_configuration "$BATCH_CONFIG"; then
+            log_error "Failed to load batch configuration"
+            exit 1
+        fi
+    fi
+    
     # Validate environment
     validate_environment
     
-    # Display configuration
-    display_summary
+    # Display configuration (skip in non-interactive mode unless explicitly requested)
+    if [[ "$NON_INTERACTIVE" != "true" || "$QUIET" != "true" ]]; then
+        display_summary
+    fi
+    
+    # Determine output file for exit code analysis
+    local output_file=""
+    if [[ "$EXIT_CODES" == "true" ]]; then
+        output_file="${OUTPUT_DIR:-$DEFAULT_OUTPUT_DIR}/latest_monitor_results.json"
+    fi
     
     # Run monitoring
+    local monitoring_exit_code=0
     if run_monitoring; then
-        log_success "Script completed successfully"
-        exit 0
+        monitoring_exit_code=0
     else
-        local exit_code=$?
-        log_error "Script completed with errors"
-        exit $exit_code
+        monitoring_exit_code=$?
+    fi
+    
+    # Handle exit codes for CI/CD integration
+    if [[ "$EXIT_CODES" == "true" ]]; then
+        handle_exit_codes $monitoring_exit_code "$output_file"
+        local final_exit_code=$?
+        
+        if [ $final_exit_code -eq 0 ]; then
+            log_success "Script completed successfully"
+        elif [ $final_exit_code -eq 1 ]; then
+            log_warning "Script completed with warnings"
+        else
+            log_error "Script completed with errors (exit code: $final_exit_code)"
+        fi
+        
+        exit $final_exit_code
+    else
+        if [ $monitoring_exit_code -eq 0 ]; then
+            log_success "Script completed successfully"
+            exit 0
+        else
+            log_error "Script completed with errors"
+            exit $monitoring_exit_code
+        fi
     fi
 }
 

@@ -22,6 +22,7 @@ MENU_OPTIONS=(
     ["Deploy to App Runner"]="deploy-apprunner"
     ["Deploy to EKS"]="deploy-eks"
     ["Check System Status"]="check-system-status"
+    ["Advanced AWS Monitoring"]="advanced-aws-monitoring"
     ["Generate Kubernetes Config"]="generate-k8s-config"
     ["Destroy Resources"]="destroy-resources"
     ["Exit"]="exit"
@@ -35,6 +36,7 @@ MENU_ORDER=(
     "Deploy to App Runner" 
     "Deploy to EKS"
     "Check System Status"
+    "Advanced AWS Monitoring"
     "Generate Kubernetes Config"
     "Destroy Resources"
     "Exit"
@@ -49,6 +51,7 @@ SCRIPT_PATHS=(
     ["deploy-apprunner"]="${PROJECT_ROOT}/scripts/deploy/deploy-apprunner.sh"
     ["deploy-eks"]="${PROJECT_ROOT}/scripts/deploy/deploy-eks.sh"
     ["check-system-status"]="${PROJECT_ROOT}/scripts/monitoring/check_system_status.sh"
+    ["advanced-aws-monitoring"]="${PROJECT_ROOT}/scripts/monitoring/comprehensive-monitor.sh"
     ["generate-k8s-config"]="${PROJECT_ROOT}/scripts/deploy/generate-k8s-config.sh"
     ["destroy-resources"]="${PROJECT_ROOT}/scripts/infrastructure/destroy-resources.sh"
 )
@@ -74,7 +77,8 @@ COMMANDS:
     push-ecr           Push image to Amazon ECR
     deploy-apprunner   Deploy to AWS App Runner
     deploy-eks         Deploy to Amazon EKS
-    check-system-status Check AWS system status (EC2, ECS, EKS)
+    check-system-status Check basic AWS system status (EC2, ECS, EKS)
+    advanced-aws-monitoring Perform advanced AWS monitoring
     generate-k8s-config Generate Kubernetes manifests
     destroy-resources  Destroy AWS resources
     exit              Exit the program

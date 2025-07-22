@@ -1,11 +1,14 @@
 #!/bin/bash
 
 # Oriane DevOps CLI - AWS System Status Monitoring
-# Provides comprehensive monitoring of AWS resources
+# Provides comprehensive monitoring of AWS resources with enhanced Python integration
+# Supports both basic monitoring (AWS CLI) and enhanced monitoring (Python system)
 
 # Source common utilities if available
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 COMMON_UTILS="${SCRIPT_DIR}/../utils/common.sh"
+PYTHON_WRAPPER="${SCRIPT_DIR}/aws-monitor-wrapper.sh"
+PYTHON_MAIN="${SCRIPT_DIR}/../../../aws-service-monitor/main.py"
 if [[ -f "$COMMON_UTILS" ]]; then
     source "$COMMON_UTILS"
 else
@@ -15,6 +18,272 @@ else
     error() { echo "[ERROR] $*" >&2; }
     success() { echo "[SUCCESS] $*"; }
 fi
+
+# Global variables for enhanced monitoring
+ENHANCED_MODE=false
+OUTPUT_FORMAT="table"
+OUTPUT_DIR=""
+REGIONS=""
+PROFILE=""
+INTERACTIVE_MODE=true
+PARALLEL_EXECUTION=true
+INCLUDE_METRICS=false
+
+# Function to display help/usage
+show_usage() {
+    cat << 'EOF'
+AWS System Status Monitor - Enhanced Version
+
+Usage: check_system_status.sh [SERVICE] [OPTIONS]
+
+Services:
+    ec2                Monitor EC2 instances (basic mode)
+    eks                Monitor EKS clusters (basic mode)
+    ecs                Monitor ECS services (basic mode)
+    all                Monitor all basic services (default)
+    enhanced           Enable enhanced monitoring with Python system
+
+Enhanced Monitoring Options:
+    --service SERVICE  Specific service(s) for enhanced monitoring
+                      (lambda,ec2,ecs,dynamodb,sqs,vpc,route53,etc.)
+    --regions REGIONS  Comma-separated list of AWS regions
+    --profile PROFILE  AWS profile to use
+    --format FORMAT    Output format: table, json, csv, html, all (default: table)
+    --output-dir DIR   Directory for report files (default: ./reports)
+    --parallel         Run monitors in parallel (default)
+    --sequential       Run monitors sequentially
+    --include-metrics  Include CloudWatch metrics
+    --non-interactive  Non-interactive mode
+    --help, -h         Show this help message
+
+Basic Mode Examples:
+    check_system_status.sh                    # Monitor all basic services
+    check_system_status.sh ec2                # Monitor only EC2
+    check_system_status.sh --non-interactive  # Non-interactive mode
+
+Enhanced Mode Examples:
+    check_system_status.sh enhanced                           # All services with enhanced monitoring
+    check_system_status.sh enhanced --service lambda,ec2      # Specific services
+    check_system_status.sh enhanced --format json             # JSON output
+    check_system_status.sh enhanced --format html --output-dir /tmp/reports
+    check_system_status.sh enhanced --regions us-east-1,us-west-2
+    check_system_status.sh enhanced --profile production --include-metrics
+
+EOF
+}
+
+# Function to parse command line arguments
+parse_arguments() {
+    local args=("$@")
+    local i=0
+    local service_specified=false
+    
+    while [[ $i -lt ${#args[@]} ]]; do
+        case "${args[i]}" in
+            --help|-h)
+                show_usage
+                exit 0
+                ;;
+            enhanced)
+                if [[ $service_specified == false ]]; then
+                    ENHANCED_MODE=true
+                    service_specified=true
+                fi
+                ;;
+            ec2|eks|ecs|all)
+                if [[ $service_specified == false ]]; then
+                    SERVICE_TYPE="${args[i]}"
+                    service_specified=true
+                fi
+                ;;
+            --service)
+                if [[ $((i + 1)) -lt ${#args[@]} ]]; then
+                    ENHANCED_SERVICES="${args[$((i + 1))]}"
+                    ((i += 1))
+                else
+                    error "--service requires a value"
+                    exit 1
+                fi
+                ;;
+            --regions)
+                if [[ $((i + 1)) -lt ${#args[@]} ]]; then
+                    REGIONS="${args[$((i + 1))]}"
+                    ((i += 1))
+                else
+                    error "--regions requires a value"
+                    exit 1
+                fi
+                ;;
+            --profile)
+                if [[ $((i + 1)) -lt ${#args[@]} ]]; then
+                    PROFILE="${args[$((i + 1))]}"
+                    ((i += 1))
+                else
+                    error "--profile requires a value"
+                    exit 1
+                fi
+                ;;
+            --format)
+                if [[ $((i + 1)) -lt ${#args[@]} ]]; then
+                    OUTPUT_FORMAT="${args[$((i + 1))]}"
+                    case "$OUTPUT_FORMAT" in
+                        table|json|csv|html|all)
+                            # Valid format
+                            ;;
+                        *)
+                            error "Invalid format: $OUTPUT_FORMAT. Valid formats: table, json, csv, html, all"
+                            exit 1
+                            ;;
+                    esac
+                    ((i += 1))
+                else
+                    error "--format requires a value"
+                    exit 1
+                fi
+                ;;
+            --output-dir)
+                if [[ $((i + 1)) -lt ${#args[@]} ]]; then
+                    OUTPUT_DIR="${args[$((i + 1))]}"
+                    ((i += 1))
+                else
+                    error "--output-dir requires a value"
+                    exit 1
+                fi
+                ;;
+            --parallel)
+                PARALLEL_EXECUTION=true
+                ;;
+            --sequential)
+                PARALLEL_EXECUTION=false
+                ;;
+            --include-metrics)
+                INCLUDE_METRICS=true
+                ;;
+            --non-interactive)
+                INTERACTIVE_MODE=false
+                ;;
+            --debug|--force|--yes)
+                # Skip these flags but don't error
+                ;;
+            --*)
+                error "Unknown option: ${args[i]}"
+                show_usage
+                exit 1
+                ;;
+            *)
+                if [[ $service_specified == false ]]; then
+                    SERVICE_TYPE="${args[i]}"
+                    service_specified=true
+                fi
+                ;;
+        esac
+        ((i += 1))
+    done
+    
+    # Set defaults
+    if [[ $service_specified == false ]]; then
+        SERVICE_TYPE="all"
+    fi
+}
+
+# Function to check if Python monitoring system is available
+check_python_system() {
+    if [[ ! -f "$PYTHON_WRAPPER" ]]; then
+        warn "Python monitoring wrapper not found at: $PYTHON_WRAPPER"
+        return 1
+    fi
+    
+    if [[ ! -f "$PYTHON_MAIN" ]]; then
+        warn "Python monitoring system not found at: $PYTHON_MAIN"
+        return 1
+    fi
+    
+    # Check if python3 is available
+    if ! command -v python3 &> /dev/null; then
+        warn "python3 is not available. Install python3 to use enhanced monitoring"
+        return 1
+    fi
+    
+    return 0
+}
+
+# Function to run enhanced monitoring using Python system
+run_enhanced_monitoring() {
+    local service="$1"
+    
+    info "Running enhanced monitoring with Python system"
+    
+    if ! check_python_system; then
+        error "Python monitoring system is not available"
+        error "Falling back to basic monitoring mode"
+        ENHANCED_MODE=false
+        return 1
+    fi
+    
+    # Build Python wrapper command arguments
+    local wrapper_args=()
+    
+    # Determine service argument for Python system
+    if [[ -n "${ENHANCED_SERVICES:-}" ]]; then
+        wrapper_args=("service" "$ENHANCED_SERVICES")
+    elif [[ "$service" == "enhanced" || "$service" == "all" ]]; then
+        wrapper_args=("all")
+    else
+        # Map basic services to Python equivalents
+        case "$service" in
+            ec2) wrapper_args=("service" "ec2") ;;
+            ecs) wrapper_args=("service" "ecs") ;;
+            eks) wrapper_args=("service" "eks") ;;
+            *) wrapper_args=("all") ;;
+        esac
+    fi
+    
+    # Add regions if specified
+    if [[ -n "$REGIONS" ]]; then
+        wrapper_args+=("--regions" "$REGIONS")
+    fi
+    
+    # Add profile if specified
+    if [[ -n "$PROFILE" ]]; then
+        wrapper_args+=("--profile" "$PROFILE")
+    fi
+    
+    # Add output format (translate table to json for Python system)
+    local python_format="$OUTPUT_FORMAT"
+    if [[ "$OUTPUT_FORMAT" == "table" ]]; then
+        python_format="json"
+    fi
+    wrapper_args+=("--output-format" "$python_format")
+    
+    # Add output directory if specified
+    if [[ -n "$OUTPUT_DIR" ]]; then
+        wrapper_args+=("--output-dir" "$OUTPUT_DIR")
+    fi
+    
+    # Add execution mode
+    if [[ "$PARALLEL_EXECUTION" == "true" ]]; then
+        wrapper_args+=("--parallel")
+    else
+        wrapper_args+=("--sequential")
+    fi
+    
+    # Add metrics if requested
+    if [[ "$INCLUDE_METRICS" == "true" ]]; then
+        wrapper_args+=("--include-metrics")
+    fi
+    
+    info "Executing enhanced monitoring: $PYTHON_WRAPPER ${wrapper_args[*]}"
+    
+    # Execute the Python monitoring system
+    if "$PYTHON_WRAPPER" "${wrapper_args[@]}"; then
+        success "Enhanced monitoring completed successfully"
+        return 0
+    else
+        local exit_code=$?
+        error "Enhanced monitoring failed with exit code $exit_code"
+        return $exit_code
+    fi
+}
 
 # Function to check AWS CLI availability
 check_aws_cli() {
@@ -119,40 +388,33 @@ check_ecs_services() {
     done
 }
 
-# Main execution
-main() {
-    local service_type="${1:-}"
+# Function to run basic monitoring (original functionality)
+run_basic_monitoring() {
+    local service_type="$1"
     
-    # Filter out non-interactive flag and other CLI flags
-    local filtered_args=()
-    for arg in "$@"; do
-        case "$arg" in
-            --non-interactive|--debug|--force|--yes)
-                # Skip CLI flags
-                continue
-                ;;
-            *)
-                filtered_args+=("$arg")
-                ;;
-        esac
-    done
+    info "Running basic monitoring mode"
     
-    # Use first filtered argument or default to 'all'
-    if [[ ${#filtered_args[@]} -gt 0 ]]; then
-        service_type="${filtered_args[0]}"
-    else
-        service_type="all"
-        info "No service type specified, defaulting to 'all'"
+    # Apply profile if specified
+    if [[ -n "$PROFILE" ]]; then
+        info "Using AWS profile: $PROFILE"
+        export AWS_PROFILE="$PROFILE"
     fi
     
     # Check if AWS CLI is available and configured
     if ! check_aws_cli; then
-        exit 1
+        return 1
     fi
     
-    # Get current AWS region
+    # Get current AWS region (could be overridden by --regions but basic mode uses single region)
     local current_region
-    current_region=$(aws configure get region 2>/dev/null || echo "us-east-1")
+    if [[ -n "$REGIONS" ]]; then
+        # Use first region from specified regions for basic mode
+        current_region=$(echo "$REGIONS" | cut -d',' -f1)
+        info "Using specified region: $current_region"
+        export AWS_DEFAULT_REGION="$current_region"
+    else
+        current_region=$(aws configure get region 2>/dev/null || echo "us-east-1")
+    fi
     info "Monitoring AWS resources in region: $current_region"
     echo
     
@@ -174,18 +436,69 @@ main() {
             ;;
         *)
             error "Invalid service type: $service_type"
-            echo "Usage: $0 {ec2|eks|ecs|all}"
-            echo
-            echo "Options:"
-            echo "  ec2  - Monitor EC2 instances"
-            echo "  eks  - Monitor EKS clusters"
-            echo "  ecs  - Monitor ECS services"
-            echo "  all  - Monitor all services"
-            exit 1
+            show_usage
+            return 1
             ;;
     esac
     
-    success "System status check completed for: $service_type"
+    return 0
+}
+
+# Enhanced main execution function
+main() {
+    # Parse command line arguments
+    parse_arguments "$@"
+    
+    info "AWS System Status Monitor starting..."
+    
+    # Handle interactive vs non-interactive mode for region/profile prompts
+    if [[ "$INTERACTIVE_MODE" == "true" && "$ENHANCED_MODE" == "true" && -z "$PROFILE" && -z "$REGIONS" ]]; then
+        # In interactive enhanced mode, we could prompt for regions/profiles
+        # For now, we'll proceed with defaults and let the Python system handle it
+        info "Running in interactive enhanced mode"
+    elif [[ "$INTERACTIVE_MODE" == "false" ]]; then
+        info "Running in non-interactive mode"
+    fi
+    
+    local exit_code=0
+    
+    if [[ "$ENHANCED_MODE" == "true" ]]; then
+        # Run enhanced monitoring with Python system
+        if run_enhanced_monitoring "${SERVICE_TYPE:-enhanced}"; then
+            success "Enhanced monitoring completed successfully"
+        else
+            warn "Enhanced monitoring failed, attempting fallback to basic monitoring"
+            if run_basic_monitoring "${SERVICE_TYPE:-all}"; then
+                success "Basic monitoring fallback completed successfully"
+            else
+                error "Both enhanced and basic monitoring failed"
+                exit_code=1
+            fi
+        fi
+    else
+        # Run basic monitoring (original functionality)
+        if run_basic_monitoring "${SERVICE_TYPE:-all}"; then
+            success "Basic monitoring completed successfully"
+        else
+            error "Basic monitoring failed"
+            exit_code=1
+        fi
+    fi
+    
+    # Display completion message based on mode and format
+    if [[ "$exit_code" -eq 0 ]]; then
+        if [[ "$ENHANCED_MODE" == "true" && -n "$OUTPUT_DIR" ]]; then
+            info "Enhanced monitoring reports saved to: $OUTPUT_DIR"
+            if [[ "$OUTPUT_FORMAT" != "table" ]]; then
+                info "Output format: $OUTPUT_FORMAT"
+            fi
+        fi
+        success "System status monitoring completed"
+    else
+        error "System status monitoring failed"
+    fi
+    
+    return $exit_code
 }
 
 # Run main function with all arguments
