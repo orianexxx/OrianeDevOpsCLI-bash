@@ -113,10 +113,26 @@ handle_retro_input() {
 show_retro_menu() {
     local SELECTED_OPTION=1
     
+    # Check if we have a proper terminal for interactive input
+    if [[ ! -t 0 ]] || [[ ! -t 1 ]] || [[ "$TERM" == "dumb" ]]; then
+        # Fall back to text-based menu
+        show_retro_text_fallback
+        return $?
+    fi
+    
     # Enable raw input mode to capture individual keystrokes
     local old_settings
-    old_settings=$(stty -g)
-    stty raw -echo min 0 time 10
+    if ! old_settings=$(stty -g 2>/dev/null); then
+        # stty failed, fall back to text menu
+        show_retro_text_fallback
+        return $?
+    fi
+    
+    if ! stty raw -echo min 0 time 10 2>/dev/null; then
+        # stty failed, fall back to text menu
+        show_retro_text_fallback
+        return $?
+    fi
     
     while true; do
         display_retro_menu
@@ -210,7 +226,8 @@ show_retro_text_fallback() {
             show_retro_text_fallback  # Return to menu after help
             ;;
         "q"|"Q")
-            return 1
+            echo "Exit"
+            return 0
             ;;
         *)
             printf "${RETRO_RED}Invalid selection: $choice${RETRO_RESET}\n"

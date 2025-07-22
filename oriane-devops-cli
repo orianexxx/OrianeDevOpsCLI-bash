@@ -66,10 +66,19 @@ show_usage() {
 show_cloud_menu() {
     show_welcome
     
+    # Initialize menu variables for cloud selection
     MENU_ORDER=(
         "AWS - Amazon Web Services"
         "GCP - Google Cloud Platform (Coming Soon)"
         "Exit"
+    )
+    
+    # Initialize operation descriptions for cloud menu
+    declare -A OPERATION_DESCRIPTIONS
+    OPERATION_DESCRIPTIONS=(
+        ["AWS - Amazon Web Services"]="Access AWS DevOps operations including EKS, App Runner, ECR, and monitoring"
+        ["GCP - Google Cloud Platform (Coming Soon)"]="Google Cloud operations for AI/ML workloads and Kubernetes (in development)"
+        ["Exit"]="Exit the Oriane DevOps CLI"
     )
     
     while true; do
@@ -77,15 +86,19 @@ show_cloud_menu() {
         case "$selection" in
             "AWS - Amazon Web Services")
                 handle_cloud_selection 1
+                break
                 ;;
             "GCP - Google Cloud Platform (Coming Soon)")
                 handle_cloud_selection 2
+                break
                 ;;
             "Exit")
                 handle_cloud_selection 0
+                break
                 ;;
             *)
                 echo -e "${RETRO_RED}Invalid selection: $selection${RETRO_RESET}"
+                break
                 ;;
         esac
     done
