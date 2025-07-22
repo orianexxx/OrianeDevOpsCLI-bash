@@ -169,10 +169,34 @@ create_config_and_secrets() {
 update_deployment_images() {
     info "Updating deployment files with image: $ECR_IMAGE_URI"
     
-    local deployment_files=(
-        "${PROJECT_ROOT}/deploy/kubernetes/deployment-cpu.yaml"
-        "${PROJECT_ROOT}/deploy/kubernetes/deployment-gpu.yaml"
+    # Try different locations for Kubernetes manifests
+    local potential_locations=(
+        "$(pwd)/kubernetes"
+        "${PROJECT_ROOT}/deploy/kubernetes"
+        "${PROJECT_ROOT}/kubernetes"
     )
+    
+    local deployment_files=()
+    
+    # Find actual deployment files
+    for location in "${potential_locations[@]}"; do
+        if [[ -d "$location" ]]; then
+            for file in "$location/deployment-cpu.yaml" "$location/deployment-gpu.yaml" "$location/deployment.yaml"; do
+                if [[ -f "$file" ]]; then
+                    deployment_files+=("$file")
+                fi
+            done
+            break  # Use first location that exists
+        fi
+    done
+    
+    if [[ ${#deployment_files[@]} -eq 0 ]]; then
+        warn "No deployment files found in any of these locations:"
+        for location in "${potential_locations[@]}"; do
+            warn "  - $location"
+        done
+        return 1
+    fi
     
     if [[ "$DRY_RUN" == "true" ]]; then
         for file in "${deployment_files[@]}"; do
@@ -200,12 +224,51 @@ update_deployment_images() {
 apply_manifests() {
     info "Applying Kubernetes manifests..."
     
-    local manifest_files=(
-        "${PROJECT_ROOT}/deploy/kubernetes/deployment-cpu.yaml"
-        "${PROJECT_ROOT}/deploy/kubernetes/deployment-gpu.yaml"
-        "${PROJECT_ROOT}/deploy/kubernetes/service.yaml"
-        "${PROJECT_ROOT}/deploy/kubernetes/hpa.yaml"
+    # Try different locations for Kubernetes manifests
+    local potential_locations=(
+        "$(pwd)/kubernetes"
+        "${PROJECT_ROOT}/deploy/kubernetes"
+        "${PROJECT_ROOT}/kubernetes"
     )
+    
+    local kubernetes_dir=""
+    
+    # Find the kubernetes directory
+    for location in "${potential_locations[@]}"; do
+        if [[ -d "$location" ]]; then
+            kubernetes_dir="$location"
+            break
+        fi
+    done
+    
+    if [[ -z "$kubernetes_dir" ]]; then
+        error "No kubernetes directory found in any of these locations:"
+        for location in "${potential_locations[@]}"; do
+            error "  - $location"
+        done
+        return 1
+    fi
+    
+    info "Using Kubernetes manifests from: $kubernetes_dir"
+    
+    # Build list of manifest files that exist
+    local manifest_files=()
+    local potential_files=(
+        "deployment-cpu.yaml"
+        "deployment-gpu.yaml" 
+        "deployment.yaml"
+        "service.yaml"
+        "hpa.yaml"
+        "configmap.yaml"
+        "secret.yaml"
+        "namespace.yaml"
+    )
+    
+    for file in "${potential_files[@]}"; do
+        if [[ -f "$kubernetes_dir/$file" ]]; then
+            manifest_files+=("$kubernetes_dir/$file")
+        fi
+    done
     
     if [[ "$DRY_RUN" == "true" ]]; then
         echo "[DRY-RUN] Would apply Kubernetes manifests:"
@@ -231,13 +294,32 @@ apply_manifests() {
     done
     
     # Apply ingress with environment variable substitution
-    local ingress_file="${PROJECT_ROOT}/deploy/kubernetes/ingress.yaml"
-    if [[ -f "$ingress_file" ]]; then
-        info "Applying ingress with domain: $ALB_DOMAIN"
-        envsubst < "$ingress_file" | kubectl apply -f -
-        success "Applied ingress with environment substitution"
+    local potential_ingress_files=(
+        "$kubernetes_dir/ingress.yaml"
+        "${PROJECT_ROOT}/deploy/kubernetes/ingress.yaml"
+    )
+    
+    local ingress_file=""
+    for file in "${potential_ingress_files[@]}"; do
+        if [[ -f "$file" ]]; then
+            ingress_file="$file"
+            break
+        fi
+    done
+    
+    if [[ -n "$ingress_file" ]]; then
+        info "Applying ingress from: $ingress_file"
+        if [[ -n "${ALB_DOMAIN:-}" ]]; then
+            info "Using domain: $ALB_DOMAIN"
+            envsubst < "$ingress_file" | kubectl apply -f -
+            success "Applied ingress with environment substitution"
+        else
+            warn "ALB_DOMAIN not set, applying ingress without substitution"
+            kubectl apply -f "$ingress_file" -n "$K8S_NAMESPACE"
+            success "Applied ingress"
+        fi
     else
-        warn "Ingress file not found: $ingress_file"
+        warn "Ingress file not found in any location"
     fi
 }
 
@@ -288,7 +370,7 @@ show_deployment_status() {
 }
 
 main() {
-    init_script "EKS Manifests Deployment" "Deploys Kubernetes manifests with ConfigMaps, Secrets, and workloads"
+    init_script "EKS Manifests Deployment" "Deploys Kubernetes manifests with ConfigMaps, Secrets, and workloads" "false"
     
     if [[ "$DRY_RUN" == "true" ]]; then
         info "Running in DRY-RUN mode - no actual kubectl calls will be made"
