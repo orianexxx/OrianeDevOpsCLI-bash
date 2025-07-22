@@ -1,0 +1,35 @@
+Integration Test Log
+===================
+Start Time: Tue Jul 22 03:21:17 AM CEST 2025
+Script: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/monitoring/test-integration.sh
+Project Root: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash
+
+[0;34m[INFO][0m Test environment initialized
+[0;34m[INFO][0m Test log: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/test-reports/integration_test_20250722_032117.log
+[0;34m[INFO][0m Temp dir: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/test-reports/temp
+
+[0;35m===== AWS Monitoring Integration Test Suite =====[0m
+
+[0;34m[INFO][0m Starting integration tests at Tue Jul 22 03:21:17 AM CEST 2025
+[0;34m[INFO][0m Project root: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash
+[0;34m[INFO][0m Test log: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/test-reports/integration_test_20250722_032117.log
+[0;34m[INFO][0m Running specific test: prerequisites
+
+[0;35m===== Starting Test: Prerequisites Validation =====[0m
+
+TEST_START: Prerequisites Validation
+[0;32m[SUCCESS][0m ✓ Prerequisites Validation - All prerequisites satisfied
+TEST_PASS: Prerequisites Validation
+[0;32m[SUCCESS][0m Test completed successfully
+
+[0;35m===== Test Results Summary =====[0m
+
+[0;32m[SUCCESS][0m All tests passed! Monitoring integration is working correctly.
+
+[0;35m===== Cleaning Up Test Environment =====[0m
+
+[0;34m[INFO][0m Cleaned up temporary directory
+[0;34m[INFO][0m Test environment cleanup complete
+[0;34m[INFO][0m Integration tests completed at Tue Jul 22 03:21:17 AM CEST 2025
+[0;34m[INFO][0m Full test log available at: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/test-reports/integration_test_20250722_032117.log
+[0;32m[SUCCESS][0m Integration test suite completed successfully
