@@ -384,7 +384,7 @@ generate_report() {
 }
 
 main() {
-    init_script "EKS Deployment Verification" "Verifies EKS cluster health and application accessibility"
+    init_script "EKS Deployment Verification" "Verifies EKS cluster health and application accessibility" "false"
     
     if [[ "$DRY_RUN" == "true" ]]; then
         info "Running in DRY-RUN mode - no actual verification calls will be made"

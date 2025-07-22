@@ -351,8 +351,8 @@ display_summary() {
 
 # Main execution function
 main() {
-    # Initialize script with common setup
-    init_script "ECR Image Push" "Build, tag, and push Docker images to Amazon ECR"
+    # Initialize script with common setup (disable project root validation for external projects)
+    init_script "ECR Image Push" "Build, tag, and push Docker images to Amazon ECR" false
     
     # Parse script-specific arguments first
     parse_script_args "$@"

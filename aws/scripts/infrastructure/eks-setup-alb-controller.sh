@@ -235,7 +235,7 @@ verify_alb_controller() {
 }
 
 main() {
-    init_script "EKS ALB Controller Setup" "Sets up AWS Load Balancer Controller for ingress traffic"
+    init_script "EKS ALB Controller Setup" "Sets up AWS Load Balancer Controller for ingress traffic" "false"
     
     if [[ "$DRY_RUN" == "true" ]]; then
         info "Running in DRY-RUN mode - no actual AWS calls will be made"

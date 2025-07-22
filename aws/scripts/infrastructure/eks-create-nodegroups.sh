@@ -89,6 +89,14 @@ load_env_config() {
     CPU_DESIRED_NODES="${CPU_DESIRED_NODES:-3}"
     GPU_DISK_SIZE="${GPU_DISK_SIZE:-200}"
     CPU_DISK_SIZE="${CPU_DISK_SIZE:-80}"
+    
+    # Set node group names based on cluster name if not provided
+    if [[ -z "${CPU_NODE_GROUP_NAME:-}" ]]; then
+        CPU_NODE_GROUP_NAME="${CLUSTER_NAME%-*}-cpu-nodes"
+    fi
+    if [[ -z "${GPU_NODE_GROUP_NAME:-}" ]]; then
+        GPU_NODE_GROUP_NAME="${CLUSTER_NAME%-*}-gpu-nodes"
+    fi
 }
 
 # Validate required environment variables
@@ -172,21 +180,31 @@ create_node_groups() {
         info "CPU scaling: min=${CPU_MIN_NODES}, max=${CPU_MAX_NODES}, desired=${CPU_DESIRED_NODES}"
         
         # Build CPU node group command
-        CPU_NODEGROUP_CMD="eksctl create nodegroup \\
-            --cluster '$CLUSTER_NAME' \\
-            --name '$CPU_NODE_GROUP_NAME' \\
-            --region '$AWS_REGION' \\
-            --node-type '${CPU_TYPES[0]}' \\
-            --nodes $CPU_DESIRED_NODES \\
-            --nodes-min $CPU_MIN_NODES \\
-            --nodes-max $CPU_MAX_NODES \\
-            --node-volume-size $CPU_DISK_SIZE \\
-            --node-ami-family '$AMI_FAMILY' \\
-            --managed"
-        
-        # Add multiple instance types if more than one specified
+        # Use instance-types if multiple types specified, otherwise use node-type
         if [[ ${#CPU_TYPES[@]} -gt 1 ]]; then
-            CPU_NODEGROUP_CMD+=" --instance-types ${CPU_INSTANCE_TYPES}"
+            CPU_NODEGROUP_CMD="eksctl create nodegroup \\
+                --cluster '$CLUSTER_NAME' \\
+                --name '$CPU_NODE_GROUP_NAME' \\
+                --region '$AWS_REGION' \\
+                --instance-types ${CPU_INSTANCE_TYPES} \\
+                --nodes $CPU_DESIRED_NODES \\
+                --nodes-min $CPU_MIN_NODES \\
+                --nodes-max $CPU_MAX_NODES \\
+                --node-volume-size $CPU_DISK_SIZE \\
+                --node-ami-family '$AMI_FAMILY' \\
+                --managed"
+        else
+            CPU_NODEGROUP_CMD="eksctl create nodegroup \\
+                --cluster '$CLUSTER_NAME' \\
+                --name '$CPU_NODE_GROUP_NAME' \\
+                --region '$AWS_REGION' \\
+                --node-type '${CPU_TYPES[0]}' \\
+                --nodes $CPU_DESIRED_NODES \\
+                --nodes-min $CPU_MIN_NODES \\
+                --nodes-max $CPU_MAX_NODES \\
+                --node-volume-size $CPU_DISK_SIZE \\
+                --node-ami-family '$AMI_FAMILY' \\
+                --managed"
         fi
         
         eval "$CPU_NODEGROUP_CMD"
@@ -282,7 +300,7 @@ EOF
 }
 
 main() {
-    init_script "EKS Node Groups Creation" "Creates CPU and GPU node groups for video processing workloads"
+    init_script "EKS Node Groups Creation" "Creates CPU and GPU node groups for video processing workloads" "false"
     
     if [[ "$DRY_RUN" == "true" ]]; then
         info "Running in DRY-RUN mode - no actual AWS calls will be made"

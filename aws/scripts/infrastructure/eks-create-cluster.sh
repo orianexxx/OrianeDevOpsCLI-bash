@@ -119,7 +119,7 @@ create_eks_cluster() {
 }
 
 main() {
-    init_script "EKS Cluster Creation" "Creates EKS cluster with proper networking configuration"
+    init_script "EKS Cluster Creation" "Creates EKS cluster with proper networking configuration" "false"
     
     if [[ "$DRY_RUN" == "true" ]]; then
         info "Running in DRY-RUN mode - no actual AWS calls will be made"
