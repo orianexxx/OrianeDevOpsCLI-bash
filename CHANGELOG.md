@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.10] - 2025-01-22
+
+### ✨ Features
+- **feat**: rebrand monitoring center to 'Oriane Advanced AWS Monitoring Center'
+- **feat(menu)**: Add Advanced AWS Monitoring and System Status to CLI menu
+- **feat(monitoring)**: Add comprehensive AWS monitoring system with Python integration
+- **feat**: Add comprehensive reporting and alerting system
+- **feat**: implement comprehensive database monitoring framework
+- **feat**: implement comprehensive EC2 monitoring framework
+
+### 🐛 Bug Fixes
+- **fix(monitoring)**: Fix system status monitoring loop and add export options
+
+### 🔧 Refactoring
+- **refactor**: Remove 'by Alex Colls' and 'Author: Alex Colls' references
+
+### 🔄 Other Changes
+- **Merge**: pull request #1 from Orianexyz/feat/reporting-and-alerting
+- **upgrade**: cli tests
+
 ### 🎨 Branding and User Experience Updates
 
 #### Oriane Advanced AWS Monitoring Center Rebranding
