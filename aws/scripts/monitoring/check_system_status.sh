@@ -388,6 +388,128 @@ check_ecs_services() {
     done
 }
 
+# Function to offer export options after basic monitoring
+offer_export_options() {
+    echo
+    echo "==========================================="
+    info "Monitoring completed. Export options:"
+    echo "==========================================="
+    echo "1) Export to text report"
+    echo "2) Run enhanced monitoring with Python"
+    echo "3) Return to main menu"
+    echo "4) Exit"
+    echo
+    
+    while true; do
+        echo -n "Select an option [1-4]: "
+        read -r choice
+        
+        case "$choice" in
+            1)
+                export_basic_report
+                break
+                ;;
+            2)
+                info "Switching to enhanced monitoring..."
+                ENHANCED_MODE=true
+                run_enhanced_monitoring "all"
+                break
+                ;;
+            3)
+                info "Returning to main menu"
+                break
+                ;;
+            4)
+                info "Goodbye!"
+                exit 0
+                ;;
+            *)
+                error "Invalid option. Please select 1-4."
+                ;;
+        esac
+    done
+}
+
+# Function to export basic monitoring report to text file
+export_basic_report() {
+    local timestamp=$(date +"%Y%m%d_%H%M%S")
+    local report_file="aws_system_status_${timestamp}.txt"
+    local report_dir="./reports"
+    
+    # Create reports directory if it doesn't exist
+    mkdir -p "$report_dir"
+    local full_path="${report_dir}/${report_file}"
+    
+    info "Generating system status report..."
+    
+    # Generate the report
+    {
+        echo "AWS System Status Report"
+        echo "Generated: $(date)"
+        echo "Region: $(aws configure get region 2>/dev/null || echo 'us-east-1')"
+        echo "Profile: ${AWS_PROFILE:-default}"
+        echo "==============================================="
+        echo
+        
+        # Re-run the checks and capture output
+        echo "EC2 INSTANCES:"
+        echo "=============="
+        aws ec2 describe-instances \
+            --query 'Reservations[*].Instances[*].{Instance:InstanceId,Type:InstanceType,State:State.Name,Name:Tags[?Key==`Name`]|[0].Value,LaunchTime:LaunchTime}' \
+            --output table 2>/dev/null || echo "No EC2 instances found or access denied"
+        echo
+        
+        echo "EKS CLUSTERS:"
+        echo "============="
+        local clusters=$(aws eks list-clusters --query 'clusters[]' --output text 2>/dev/null)
+        if [[ -n "$clusters" ]]; then
+            for cluster in $clusters; do
+                echo "Cluster: $cluster"
+                aws eks describe-cluster --name "$cluster" \
+                    --query 'cluster.{Status:status,Version:version,Endpoint:endpoint,CreatedAt:createdAt}' \
+                    --output table 2>/dev/null
+                echo
+            done
+        else
+            echo "No EKS clusters found"
+        fi
+        echo
+        
+        echo "ECS SERVICES:"
+        echo "============="
+        local ecs_clusters=$(aws ecs list-clusters --query 'clusterArns[]' --output text 2>/dev/null)
+        if [[ -n "$ecs_clusters" ]]; then
+            for ecs_cluster in $ecs_clusters; do
+                local cluster_name=$(basename "$ecs_cluster")
+                echo "ECS Cluster: $cluster_name"
+                local services=$(aws ecs list-services --cluster "$ecs_cluster" --query 'serviceArns[]' --output text 2>/dev/null)
+                if [[ -n "$services" ]]; then
+                    for service in $services; do
+                        aws ecs describe-services --cluster "$ecs_cluster" --services "$service" \
+                            --query 'services[0].{ServiceName:serviceName,Status:status,TaskDefinition:taskDefinition,RunningCount:runningCount,PendingCount:pendingCount,DesiredCount:desiredCount}' \
+                            --output table 2>/dev/null
+                    done
+                else
+                    echo "No services found in cluster: $cluster_name"
+                fi
+                echo
+            done
+        else
+            echo "No ECS clusters found"
+        fi
+        
+        echo "==============================================="
+        echo "Report generated at: $(date)"
+    } > "$full_path"
+    
+    if [[ -f "$full_path" ]]; then
+        success "System status report exported to: $full_path"
+        info "Report size: $(du -h "$full_path" | cut -f1)"
+    else
+        error "Failed to create report file: $full_path"
+    fi
+}
+
 # Function to run basic monitoring (original functionality)
 run_basic_monitoring() {
     local service_type="$1"
@@ -485,7 +607,7 @@ main() {
         fi
     fi
     
-    # Display completion message based on mode and format
+    # Display completion message and options
     if [[ "$exit_code" -eq 0 ]]; then
         if [[ "$ENHANCED_MODE" == "true" && -n "$OUTPUT_DIR" ]]; then
             info "Enhanced monitoring reports saved to: $OUTPUT_DIR"
@@ -494,6 +616,11 @@ main() {
             fi
         fi
         success "System status monitoring completed"
+        
+        # Offer export options in interactive mode
+        if [[ "$INTERACTIVE_MODE" == "true" && "$ENHANCED_MODE" == "false" ]]; then
+            offer_export_options
+        fi
     else
         error "System status monitoring failed"
     fi

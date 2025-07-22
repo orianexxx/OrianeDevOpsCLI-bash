@@ -217,16 +217,26 @@ execute_operation() {
     debug "Executing operation: $operation with args: ${args[*]}"
     
     case "$operation" in
-        "exit")
+        "Exit"|"exit")
             info "Goodbye!"
             exit 0
             ;;
         *)
-            local script_key="${MENU_OPTIONS[$operation]}"
-            local script_path="${SCRIPT_PATHS[$script_key]}"
+            # Get the script key for this operation
+            local script_key="${MENU_OPTIONS[$operation]:-}"
+            
+            if [[ -z "$script_key" ]]; then
+                error "Unknown operation: $operation"
+                error "Available operations: ${!MENU_OPTIONS[*]}"
+                return 1
+            fi
+            
+            # Get the script path for this script key
+            local script_path="${SCRIPT_PATHS[$script_key]:-}"
             
             if [[ -z "$script_path" ]]; then
-                error "Unknown operation: $operation"
+                error "No script path configured for operation: $operation (key: $script_key)"
+                error "Available script paths: ${!SCRIPT_PATHS[*]}"
                 return 1
             fi
             
