@@ -852,4 +852,4 @@ This project is available under the MIT License. See LICENSE file for details.
 
 ## Contributors
 
-Alex Colls
+

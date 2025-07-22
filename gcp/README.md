@@ -52,4 +52,4 @@ oriane-devops-cli gcp deploy-inference --model my-model
 
 ---
 
-**Author**: Alex Colls
+**

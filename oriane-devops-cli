@@ -60,7 +60,6 @@ show_welcome() {
 EOF
     echo -e "${NC}"
     echo -e "${BOLD}${GREEN}    Production-grade DevOps CLI for Multi-Cloud Operations${NC}"
-    echo -e "${YELLOW}                    by Alex Colls${NC}"
     echo ""
 }
 
@@ -92,7 +91,9 @@ show_cloud_menu() {
     echo "     • Docker & ECR operations"
     echo "     • EKS Kubernetes deployment"
     echo "     • App Runner serverless containers"
-    echo "     • Kubernetes config generation"
+    echo "     • SSL Certificate & DNS management"
+    echo "     • Advanced monitoring with Python integration"
+    echo "     • Comprehensive reporting and alerting"
     echo ""
     echo -e "  ${YELLOW}2)${NC} ${BOLD}GCP${NC} - Google Cloud Platform ${RED}(Coming Soon)${NC}"
     echo "     • AI model training workflows"

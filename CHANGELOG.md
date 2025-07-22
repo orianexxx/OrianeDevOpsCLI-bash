@@ -433,9 +433,6 @@ For information about contributing to this project, please see our contribution 
 
 This project is licensed under the MIT License - see the LICENSE file for details.
 
-## Author
-
-**Alex Colls** - *Initial work and ongoing development*
 
 ---
 

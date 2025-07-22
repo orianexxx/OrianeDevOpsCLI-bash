@@ -190,4 +190,4 @@ The serverless and queue monitoring solution is now complete and ready for produ
 ---
 
 **Implementation completed**: Step 7 ✅  
-**Contributors**: Alex Colls
+**Contributors**: 

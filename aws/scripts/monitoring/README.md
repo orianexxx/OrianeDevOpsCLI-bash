@@ -208,7 +208,7 @@ Generated reports are saved to the configured output directory:
 
 ## Contributors
 
-Alex Colls
+
 
 ---
 
