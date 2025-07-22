@@ -1,0 +1,77 @@
+[0;34m[2025-07-22 17:10:32] [INFO] Starting Comprehensive Menu Options Testing[0m
+[0;34m[2025-07-22 17:10:32] [INFO] Test log: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/tests/test-reports/menu-tests/menu_options_test_20250722_171032.log[0m
+
+[0;34m[2025-07-22 17:10:32] [INFO] ==========================================[0m
+[0;34m[2025-07-22 17:10:32] [INFO] Testing Prerequisites[0m
+[0;34m[2025-07-22 17:10:32] [INFO] ==========================================[0m
+[0;32m[2025-07-22 17:10:32] [SUCCESS] ✓ TEST PASSED: CLI Script[0m
+Details: Main CLI script exists: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/oriane-aws-cli
+Details: Main CLI script exists: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/oriane-aws-cli
+----------------------------------------
+----------------------------------------
+[0;32m[2025-07-22 17:10:32] [SUCCESS] ✓ TEST PASSED: Common Utilities[0m
+Details: Common utilities script exists
+Details: Common utilities script exists
+----------------------------------------
+----------------------------------------
+[0;32m[2025-07-22 17:10:32] [SUCCESS] ✓ TEST PASSED: CLI Help[0m
+Details: CLI help functionality works
+Details: CLI help functionality works
+----------------------------------------
+----------------------------------------
+
+[0;34m[2025-07-22 17:10:32] [INFO] ==========================================[0m
+[0;34m[2025-07-22 17:10:32] [INFO] Testing Menu Option: Setup SSL & DNS[0m
+[0;34m[2025-07-22 17:10:32] [INFO] ==========================================[0m
+[0;34m[2025-07-22 17:10:32] [INFO] Testing script existence for: Setup SSL & DNS[0m
+[0;32m[2025-07-22 17:10:32] [SUCCESS] ✓ TEST PASSED: Setup SSL & DNS - Script Existence[0m
+Details: Script exists and is executable: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/deploy/setup-ssl-dns.sh
+Details: Script exists and is executable: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/deploy/setup-ssl-dns.sh
+----------------------------------------
+----------------------------------------
+[0;34m[2025-07-22 17:10:32] [INFO] Testing help functionality for: Setup SSL & DNS[0m
+[0;32m[2025-07-22 17:10:32] [SUCCESS] ✓ TEST PASSED: Setup SSL & DNS - Help Documentation[0m
+Details: Help documentation available
+Details: Help documentation available
+----------------------------------------
+----------------------------------------
+[0;34m[2025-07-22 17:10:32] [INFO] Testing dry-run capability for: Setup SSL & DNS[0m
+[0;32m[2025-07-22 17:11:02] [SUCCESS] ✓ TEST PASSED: Setup SSL & DNS - Dry Run[0m
+Details: Dry-run supported with --dry-run flag
+Details: Dry-run supported with --dry-run flag
+----------------------------------------
+----------------------------------------
+[0;34m[2025-07-22 17:11:02] [INFO] Testing CLI integration for: Setup SSL & DNS[0m
+[0;32m[2025-07-22 17:11:02] [SUCCESS] ✓ TEST PASSED: Setup SSL & DNS - CLI Integration[0m
+Details: Command recognized in CLI help
+Details: Command recognized in CLI help
+----------------------------------------
+----------------------------------------
+[0;32m[2025-07-22 17:11:02] [SUCCESS] ✓ TEST PASSED: Setup SSL & DNS - Non-Interactive Mode[0m
+Details: Non-interactive mode accessible
+Details: Non-interactive mode accessible
+----------------------------------------
+----------------------------------------
+
+[0;34m[2025-07-22 17:11:02] [INFO] ==========================================[0m
+[0;34m[2025-07-22 17:11:02] [INFO] Testing Menu Option: Build Image[0m
+[0;34m[2025-07-22 17:11:02] [INFO] ==========================================[0m
+[0;34m[2025-07-22 17:11:02] [INFO] Testing script existence for: Build Image[0m
+[0;32m[2025-07-22 17:11:02] [SUCCESS] ✓ TEST PASSED: Build Image - Script Existence[0m
+Details: Script exists and is executable: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/build/build-image.sh
+Details: Script exists and is executable: /home/quantium/labs/oriane/OrianeDevOpsCLI-bash/aws/scripts/build/build-image.sh
+----------------------------------------
+----------------------------------------
+[0;34m[2025-07-22 17:11:02] [INFO] Testing help functionality for: Build Image[0m
+[0;32m[2025-07-22 17:11:02] [SUCCESS] ✓ TEST PASSED: Build Image - Help Documentation[0m
+Details: Help documentation available
+Details: Help documentation available
+----------------------------------------
+----------------------------------------
+[0;34m[2025-07-22 17:11:02] [INFO] Testing dry-run capability for: Build Image[0m
+[0;31m[2025-07-22 17:11:03] [ERROR] ✗ TEST FAILED: Build Image - Dry Run[0m
+[0;31m[2025-07-22 17:11:03] [ERROR] ✗ TEST FAILED: Build Image - Dry Run[0m
+Details: No dry-run capability detected
+Details: No dry-run capability detected
+----------------------------------------
+----------------------------------------

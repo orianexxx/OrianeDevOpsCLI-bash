@@ -19,13 +19,13 @@ if [[ "$SCRIPT_DIR" == "/usr/local/bin" ]]; then
         exit 1
     fi
 else
-    # Running from local directory
-    PROJECT_ROOT="${SCRIPT_DIR}"
+    # Running from local directory - set to parent directory of aws
+    PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 fi
 
 # Source common utilities
-source "${PROJECT_ROOT}/scripts/utils/common.sh" || {
-    echo "Error: Could not load common utilities from ${PROJECT_ROOT}/scripts/utils/common.sh" >&2
+source "${PROJECT_ROOT}/aws/scripts/utils/common.sh" || {
+    echo "Error: Could not load common utilities from ${PROJECT_ROOT}/aws/scripts/utils/common.sh" >&2
     exit 1
 }
 
@@ -38,8 +38,15 @@ MENU_OPTIONS=(
     ["Deploy to App Runner"]="deploy-apprunner"
     ["Deploy to EKS"]="deploy-eks"
     ["Generate Kubernetes Config"]="generate-k8s-config"
+    ["Quick Deploy"]="quick-deploy"
     ["Advanced AWS Monitoring"]="advanced-monitoring"
     ["Check System Status"]="check-system-status"
+    ["Estimate Costs"]="estimate-costs"
+    ["Clone Environment"]="clone-environment"
+    ["Security Audit"]="security-audit"
+    ["Manage Resource Tags"]="manage-resource-tags"
+    ["Validate Configuration"]="validate-config"
+    ["Operation History"]="operation-history"
     ["Manage EKS IAM Permissions"]="manage-eks-permissions"
     ["Destroy Resources"]="destroy-resources"
     ["Exit"]="exit"
@@ -53,8 +60,15 @@ MENU_ORDER=(
     "Deploy to App Runner" 
     "Deploy to EKS"
     "Generate Kubernetes Config"
+    "Quick Deploy"
     "Advanced AWS Monitoring"
     "Check System Status"
+    "Estimate Costs"
+    "Clone Environment"
+    "Security Audit"
+    "Manage Resource Tags"
+    "Validate Configuration"
+    "Operation History"
     "Manage EKS IAM Permissions"
     "Destroy Resources"
     "Exit"
@@ -63,15 +77,23 @@ MENU_ORDER=(
 # Script mappings
 declare -A SCRIPT_PATHS
 SCRIPT_PATHS=(
-    ["setup-ssl-dns"]="${PROJECT_ROOT}/scripts/deploy/setup-ssl-dns.sh"
-    ["build-image"]="${PROJECT_ROOT}/scripts/build/build-image.sh"
-    ["push-ecr"]="${PROJECT_ROOT}/scripts/deploy/push-ecr.sh"
-    ["deploy-apprunner"]="${PROJECT_ROOT}/scripts/deploy/deploy-apprunner.sh"
-    ["deploy-eks"]="${PROJECT_ROOT}/scripts/deploy/deploy-eks.sh"
-    ["generate-k8s-config"]="${PROJECT_ROOT}/scripts/deploy/generate-k8s-config.sh"
-    ["advanced-monitoring"]="${PROJECT_ROOT}/scripts/monitoring/comprehensive-monitor.sh"
-    ["check-system-status"]="${PROJECT_ROOT}/scripts/monitoring/check_system_status.sh"
-    ["destroy-resources"]="${PROJECT_ROOT}/scripts/infrastructure/destroy-resources.sh"
+    ["setup-ssl-dns"]="${PROJECT_ROOT}/aws/scripts/deploy/setup-ssl-dns.sh"
+    ["build-image"]="${PROJECT_ROOT}/aws/scripts/build/build-image.sh"
+    ["push-ecr"]="${PROJECT_ROOT}/aws/scripts/deploy/push-ecr.sh"
+    ["deploy-apprunner"]="${PROJECT_ROOT}/aws/scripts/deploy/deploy-apprunner.sh"
+    ["deploy-eks"]="${PROJECT_ROOT}/aws/scripts/deploy/deploy-eks.sh"
+    ["generate-k8s-config"]="${PROJECT_ROOT}/aws/scripts/deploy/generate-k8s-config.sh"
+    ["quick-deploy"]="${PROJECT_ROOT}/aws/scripts/deploy/quick-deploy.sh"
+    ["advanced-monitoring"]="${PROJECT_ROOT}/aws/scripts/monitoring/comprehensive-monitor.sh"
+    ["check-system-status"]="${PROJECT_ROOT}/aws/scripts/monitoring/check_system_status.sh"
+    ["estimate-costs"]="${PROJECT_ROOT}/aws/scripts/estimate-costs.sh"
+    ["clone-environment"]="${PROJECT_ROOT}/aws/scripts/clone-environment.sh"
+    ["security-audit"]="${PROJECT_ROOT}/aws/scripts/security-audit.sh"
+    ["manage-resource-tags"]="${PROJECT_ROOT}/aws/scripts/manage-resource-tags.sh"
+    ["validate-config"]="${PROJECT_ROOT}/aws/scripts/validate-config.sh"
+    ["operation-history"]="${PROJECT_ROOT}/aws/scripts/operation-history.sh"
+    ["destroy-resources"]="${PROJECT_ROOT}/aws/scripts/infrastructure/destroy-resources.sh"
+    ["manage-eks-permissions"]="${PROJECT_ROOT}/aws/scripts/iam/manage-eks-permissions.sh"
 )
 
 # Global flags
@@ -98,6 +120,7 @@ COMMANDS:
     generate-k8s-config   Generate Kubernetes manifests
     advanced-monitoring   Advanced AWS monitoring with Python integration
     check-system-status   Check AWS system status and resources
+    manage-eks-permissions Manage EKS IAM permissions and roles
     destroy-resources     Destroy AWS resources
     exit                  Exit the program
 

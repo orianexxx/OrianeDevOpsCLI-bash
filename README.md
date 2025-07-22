@@ -7,6 +7,14 @@ Oriane DevOps CLI is a comprehensive, menu-driven command-line interface designe
 ## Features
 
 ### 🚀 **AWS Operations**
+- **Quick Deploy**: Automated deployment pipeline chaining build, push, and deploy operations
+- **Backup Resources**: Comprehensive resource backup before destruction operations
+- **Resource Cost Estimation**: AWS Cost Explorer integration for cost analysis and forecasting
+- **Environment Clone**: Replicate infrastructure configurations across dev/staging/prod environments
+- **Security Audit**: Automated security configuration checks and compliance validation
+- **Resource Tagging Management**: Centralized tag management across all AWS resources
+- **Configuration Validation**: Pre-operation validation for Kubernetes, Docker, Terraform, and CloudFormation
+- **Operation History**: Complete operation logging with rollback capabilities
 - **SSL Certificate Management**: 
   - Self-signed certificates for development environments
   - AWS Certificate Manager (ACM) integration for production

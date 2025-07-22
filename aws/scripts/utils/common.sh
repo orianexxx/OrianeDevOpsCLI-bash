@@ -18,7 +18,8 @@ readonly NC='\033[0m' # No Color
 
 # Global script directory (absolute path)
 readonly SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+# For AWS CLI structure, go up two more levels to get to the real project root
+readonly PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 readonly UTILS_DIR="${SCRIPT_DIR}/utils"
 
 # Logging functions
@@ -439,9 +440,9 @@ print_header() {
 
 # Validate script is being run from correct directory
 validate_project_root() {
-    # Skip validation in installed environment
-    if [[ -f "${PROJECT_ROOT}/oriane-aws-cli.sh" ]]; then
-        debug "Running in installed environment; skipping project root validation"
+    # Skip validation for AWS CLI or if running in installed environment
+    if [[ -f "${PROJECT_ROOT}/aws/oriane-aws-cli" ]] || [[ -f "${PROJECT_ROOT}/oriane-aws-cli.sh" ]]; then
+        debug "Running in installed environment or AWS CLI; skipping project root validation"
         return
     fi
 

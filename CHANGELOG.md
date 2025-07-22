@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2025-07-22
+
+### ✨ New Features
+- **feat**: Add Quick Deploy option
+- **feat**: Implement Backup Resources functionality
+- **feat**: Add Resource Cost Estimation
+- **feat**: Create Environment Clone option
+- **feat**: Add Security Audit functionality
+- **feat**: Implement Resource Tagging management
+- **feat**: Add configuration validation before operations
+- **feat**: Create operation history logging with rollback capabilities
+
 ## [0.9.10] - 2025-01-22
 
 ### ✨ Features
