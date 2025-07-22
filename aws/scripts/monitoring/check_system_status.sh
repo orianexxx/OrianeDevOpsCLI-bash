@@ -411,8 +411,7 @@ offer_export_options() {
                 ;;
             2)
                 info "Switching to enhanced monitoring..."
-                ENHANCED_MODE=true
-                run_enhanced_monitoring "all"
+                launch_comprehensive_monitoring
                 break
                 ;;
             3)
@@ -428,6 +427,21 @@ offer_export_options() {
                 ;;
         esac
     done
+}
+
+# Function to launch comprehensive monitoring interface directly
+launch_comprehensive_monitoring() {
+    local comprehensive_script="${SCRIPT_DIR}/comprehensive-monitor.sh"
+    
+    if [[ -f "$comprehensive_script" ]]; then
+        info "Launching comprehensive monitoring interface..."
+        bash "$comprehensive_script"
+    else
+        error "Comprehensive monitoring script not found at: $comprehensive_script"
+        warn "Falling back to Python enhanced monitoring..."
+        ENHANCED_MODE=true
+        run_enhanced_monitoring "all"
+    fi
 }
 
 # Function to export basic monitoring report to text file

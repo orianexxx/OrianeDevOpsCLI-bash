@@ -40,7 +40,7 @@ show_banner() {
     ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚══════╝
 EOF
     echo -e "${NC}"
-    echo -e "${BOLD}${GREEN}     Global Installer with AWS Monitoring Support${NC}"
+    echo -e "${BOLD}${GREEN}     Global installer for Oriane DevOps CLI${NC}"
     echo ""
 }
 

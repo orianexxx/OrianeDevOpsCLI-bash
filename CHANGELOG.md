@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 🎨 Branding and User Experience Updates
+
+#### Oriane Advanced AWS Monitoring Center Rebranding
+- **UPDATED**: Comprehensive monitoring interface title from "AWS COMPREHENSIVE MONITORING CENTER" to "ORIANE ADVANCED AWS MONITORING CENTER"
+- **UPDATED**: Installer subtitle from "Global Installer with AWS Monitoring Support" to "Global installer for Oriane DevOps CLI"
+- **UPDATED**: Exit message to maintain consistent branding: "Thank you for using Oriane Advanced AWS Monitoring Center!"
+- **ENHANCED**: Direct access to comprehensive monitoring from basic monitoring option 2
+  - Added `launch_comprehensive_monitoring` function for seamless transition
+  - Fixed path resolution to ensure comprehensive monitoring script is found correctly
+  - Eliminates unnecessary menu navigation for improved user experience
+- **IMPROVED**: User flow from basic monitoring to advanced interface
+  - Option 2 "Run enhanced monitoring with Python" now directly launches comprehensive interface
+  - Graceful fallback to Python enhanced monitoring if comprehensive script not found
+  - Consistent branding throughout the entire monitoring experience
+
 ### 🔍 Advanced AWS Monitoring System
 
 #### Comprehensive Monitoring Framework
