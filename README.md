@@ -31,12 +31,16 @@ Oriane DevOps CLI is a comprehensive, menu-driven command-line interface designe
 - **ECR Integration**: Seamless push and management of Docker images
 - **EKS Deployment**: Complete Kubernetes deployment with CPU/GPU node support
 - **App Runner**: One-click serverless container deployment
-- **Kubernetes Config Generation**: Complete production-grade manifest suite:
-  - Deployments with RBAC and security contexts
+- **Kubernetes Config Generation**: Complete production-grade manifest suite with .env.k8s integration:
+  - Deployments with RBAC and security contexts for CPU and GPU workloads
   - Services (LoadBalancer) and Ingress (ALB with SSL/TLS)
   - ConfigMaps and Secrets management
   - HorizontalPodAutoscaler for auto-scaling
   - Namespace isolation
+  - Comprehensive interactive configuration with all .env.k8s variables
+  - EKS cluster configuration (name, version, node groups)
+  - CPU and GPU node configuration with instance types and scaling
+  - ALB/Ingress configuration with domain and certificate support
 - **Infrastructure Management**: Modular EKS cluster creation and management
 - **Resource Cleanup**: Complete lifecycle management and cleanup
 
@@ -85,8 +89,10 @@ oriane-aws-cli build-image --enable-ssl --app-domain api.example.com
 oriane-aws-cli push-ecr            # Push to Amazon ECR
 oriane-aws-cli deploy-eks          # Deploy to EKS
 
-# Generate complete Kubernetes manifests with SSL/DNS integration
-oriane-aws-cli generate-k8s-config --build-push --deploy  # Full workflow
+# Generate complete Kubernetes manifests with comprehensive configuration
+oriane-aws-cli generate-k8s-config                       # Interactive mode with all .env.k8s options
+oriane-aws-cli generate-k8s-config --non-interactive     # Use .env.k8s defaults
+oriane-aws-cli generate-k8s-config --build-push --deploy # Full workflow
 
 # Non-interactive automation
 oriane-aws-cli --non-interactive setup-ssl-dns --domain api.example.com --use-acm
@@ -153,8 +159,22 @@ IMAGE_NAME=my-app
 
 # EKS Deployment Configuration
 CLUSTER_NAME=my-app-eks-cluster
-EKS_VERSION=1.28
+EKS_VERSION=1.33
 K8S_NAMESPACE=my-app-namespace
+
+# EKS Node Groups Configuration (from .env.k8s)
+CPU_INSTANCE_TYPES=c6g.large,c6g.xlarge,c6g.2xlarge
+GPU_INSTANCE_TYPES=g5.xlarge,g5.2xlarge,g5.4xlarge,g4dn.xlarge,p3.2xlarge
+CPU_MIN_NODES=2
+CPU_MAX_NODES=10
+CPU_DESIRED_NODES=3
+GPU_MIN_NODES=0
+GPU_MAX_NODES=5
+GPU_DESIRED_NODES=1
+
+# ALB Configuration
+ALB_DOMAIN=pipeline.api.qdrant.admin.oriane.xyz
+ALB_CERTIFICATE_ARN=arn:aws:acm:us-east-1:509399609859:certificate/45e119aa-7ed1-4035-b3b2-5749a9d4553a
 
 # Application Configuration
 API_PORT=8000
@@ -168,11 +188,12 @@ The `generate-k8s-config` command creates a complete production-ready Kubernetes
 ```bash
 kubernetes/
 ├── namespace.yaml        # Namespace definition
-├── deployment-cpu.yaml   # API deployment with security & RBAC
+├── deployment-cpu.yaml   # API deployment for CPU nodes with RBAC
+├── deployment-gpu.yaml   # GPU worker deployment with NVIDIA support
 ├── service.yaml         # LoadBalancer service
 ├── configmap.yaml       # Non-sensitive configuration
 ├── secret.yaml          # Sensitive data template
-├── ingress.yaml         # ALB ingress with SSL/TLS
+├── ingress.yaml         # ALB ingress with SSL/TLS from .env.k8s
 └── hpa.yaml            # Horizontal Pod Autoscaler
 ```
 
