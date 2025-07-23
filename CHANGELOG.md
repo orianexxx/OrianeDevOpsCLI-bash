@@ -7,6 +7,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.2] - 2025-07-23
+
+### ✨ New Features
+- **feat(k8s)**: Enhanced Kubernetes configuration generator with comprehensive .env.k8s integration
+- **feat(k8s)**: Interactive menu now includes ALL variables from .env.k8s with defaults in brackets
+- **feat(installer)**: Installer now copies .env.k8s to library directory for maintainer configuration
+- **feat(k8s)**: Added comprehensive EKS cluster configuration options (cluster name, version, node groups)
+- **feat(k8s)**: Added CPU and GPU node configuration with instance types, scaling, and disk sizes
+- **feat(k8s)**: Added ALB/Ingress configuration with domain and certificate ARN support
+- **feat(k8s)**: Added application ports configuration (API and worker ports)
+- **feat(retro)**: Fixed retro CLI theme issues with proper terminal detection and fallback
+
+### 🐛 Bug Fixes
+- **fix(k8s)**: Fixed unbound variable error for GPU_INSTANCE_TYPES in Kubernetes generator
+- **fix(k8s)**: Fixed PROJECT_ROOT path resolution for .env.k8s file loading
+- **fix(k8s)**: Added proper variable initialization and export handling
+- **fix(retro)**: Fixed retro menu exit functionality and infinite loop issues
+- **fix(retro)**: Added missing RETRO_RED color constant
+- **fix(retro)**: Improved terminal compatibility with proper stty error handling
+
+### 🔧 Configuration
+- **config**: Added comprehensive .env.sample file with all configuration options documented
+- **config**: Updated .gitignore with comprehensive rules for DevOps CLI project
+- **config**: Environment files properly managed (.env ignored, .env.sample and .env.k8s tracked)
+
+### 📚 Documentation
+- **docs**: Enhanced interactive prompts with clear descriptions for all Kubernetes options
+- **docs**: Added comprehensive configuration display showing all .env.k8s values
+- **docs**: Improved help text and parameter descriptions in usage functions
+
 ## [1.1.1] - 2025-07-22
 
 ### ✨ New Features

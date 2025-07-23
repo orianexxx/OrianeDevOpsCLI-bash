@@ -37,22 +37,53 @@ APP_NAME=""
 NAMESPACE=""
 IMAGE_NAME=""
 ECR_IMAGE_URI=""
+
+# EKS Cluster configuration (from .env.k8s)
+CLUSTER_NAME=""
+EKS_VERSION="1.33"
+CLUSTER_ROLE_NAME="AmazonEKSAutoNodeRole"
+NODE_ROLE_NAME="AmazonEKSAutoNodeRole"
+CLUSTER_POLICY_NAME="Standard"
+NODE_POLICY_NAME=""
+AMI_FAMILY="AmazonLinux2023"
+ALB_DOMAIN=""
+ALB_CERTIFICATE_ARN=""
+
+# CPU Node configuration
+CPU_INSTANCE_TYPES="c6g.large,c6g.xlarge,c6g.2xlarge"
+CPU_NODE_GROUP_NAME="oriane-pipeline-api-cpu-node"
+CPU_MIN_NODES="2"
+CPU_MAX_NODES="10"
+CPU_DESIRED_NODES="3"
+CPU_DISK_SIZE="80"
 CPU_REPLICAS="2"
-GPU_REPLICAS="1"
 CPU_REQUESTS_MEMORY="1Gi"
 CPU_REQUESTS_CPU="500m"
 CPU_LIMITS_MEMORY="4Gi"
 CPU_LIMITS_CPU="2000m"
+
+# GPU Node configuration
+GPU_INSTANCE_TYPES="g5.xlarge,g5.2xlarge,g5.4xlarge,g4dn.xlarge,p3.2xlarge"
+GPU_NODE_GROUP_NAME="oriane-pipeline-worker-gpu-node"
+GPU_MIN_NODES="0"
+GPU_MAX_NODES="5"
+GPU_DESIRED_NODES="1"
+GPU_DISK_SIZE="200"
+GPU_REPLICAS="1"
 GPU_REQUESTS_MEMORY="4Gi"
 GPU_REQUESTS_CPU="2000m"
 GPU_LIMITS_MEMORY="16Gi"
 GPU_LIMITS_CPU="8000m"
+
+# Application configuration
 API_PORT="8000"
 WORKER_PORT="8001"
 HPA_MIN_REPLICAS="2"
 HPA_MAX_REPLICAS="20"
 HPA_CPU_TARGET="70"
 HPA_MEMORY_TARGET="80"
+
+# Script control
 NON_INTERACTIVE=false
 BUILD_AND_PUSH=false
 DEPLOY_AFTER_GENERATE=false
@@ -115,8 +146,12 @@ load_k8s_env() {
             # Remove quotes from value if present
             value=$(echo "$value" | sed 's/^"\|"$//g' | sed "s/^'\|'$//g")
             
-            # Export the variable
-            export "$key"="$value"
+            # Export the variable, ensuring GPU_INSTANCE_TYPES is handled correctly
+            if [[ "$key" == "GPU_INSTANCE_TYPES" ]]; then
+                export GPU_INSTANCE_TYPES="$value"
+            else
+                export "$key"="$value"
+            fi
         done < "$k8s_env_file"
         success "Loaded Kubernetes environment variables from .env.k8s"
     else
@@ -226,13 +261,19 @@ auto_detect_config() {
     info "  App Name: ${APP_NAME}"
     info "  Namespace: ${NAMESPACE}"
     info "  Image Name: ${IMAGE_NAME}"
-    info "  CPU Replicas: ${CPU_REPLICAS}"
-    info "  GPU Replicas: ${GPU_REPLICAS}"
+    info "  EKS Version: ${EKS_VERSION}"
+    info "  CPU Replicas: ${CPU_REPLICAS} (Min: ${CPU_MIN_NODES}, Max: ${CPU_MAX_NODES})"
+    info "  GPU Replicas: ${GPU_REPLICAS} (Min: ${GPU_MIN_NODES}, Max: ${GPU_MAX_NODES})"
+    info "  CPU Instance Types: ${CPU_INSTANCE_TYPES}"
+    info "  GPU Instance Types: ${GPU_INSTANCE_TYPES}"
     if [[ -n "${ALB_DOMAIN:-}" ]]; then
         info "  Domain: ${ALB_DOMAIN}"
     fi
-    if [[ -n "${EKS_VERSION:-}" ]]; then
-        info "  EKS Version: ${EKS_VERSION}"
+    if [[ -n "${ALB_CERTIFICATE_ARN:-}" ]]; then
+        info "  Certificate ARN: ${ALB_CERTIFICATE_ARN}"
+    fi
+    if [[ -n "${CLUSTER_NAME:-}" ]]; then
+        info "  Cluster Name: ${CLUSTER_NAME}"
     fi
 }
 
@@ -245,43 +286,95 @@ interactive_config() {
     info "Kubernetes Configuration Generator"
     info "====================================="
     
-    # App name
     local input
+    
+    # Basic Application Configuration
     echo -n "Application name [${APP_NAME}]: "
     read -r input
     APP_NAME="${input:-${APP_NAME}}"
     
-    # Namespace
     echo -n "Kubernetes namespace [${NAMESPACE}]: "
     read -r input
     NAMESPACE="${input:-${NAMESPACE}}"
     
-    # Image name
     echo -n "Docker image name [${IMAGE_NAME}]: "
     read -r input
     IMAGE_NAME="${input:-${IMAGE_NAME}}"
     
-    # CPU replicas
+    # EKS Cluster Configuration
+    echo -n "EKS cluster name [${CLUSTER_NAME}]: "
+    read -r input
+    CLUSTER_NAME="${input:-${CLUSTER_NAME}}"
+    
+    echo -n "EKS version [${EKS_VERSION}]: "
+    read -r input
+    EKS_VERSION="${input:-${EKS_VERSION}}"
+    
+    # ALB/Ingress Configuration
+    echo -n "ALB domain [${ALB_DOMAIN}]: "
+    read -r input
+    ALB_DOMAIN="${input:-${ALB_DOMAIN}}"
+    
+    echo -n "ALB certificate ARN [${ALB_CERTIFICATE_ARN}]: "
+    read -r input
+    ALB_CERTIFICATE_ARN="${input:-${ALB_CERTIFICATE_ARN}}"
+    
+    # CPU Node Configuration
+    echo -n "CPU instance types [${CPU_INSTANCE_TYPES}]: "
+    read -r input
+    CPU_INSTANCE_TYPES="${input:-${CPU_INSTANCE_TYPES}}"
+    
     echo -n "CPU deployment replicas [${CPU_REPLICAS}]: "
     read -r input
     CPU_REPLICAS="${input:-${CPU_REPLICAS}}"
     
-    # GPU replicas
+    echo -n "CPU min nodes [${CPU_MIN_NODES}]: "
+    read -r input
+    CPU_MIN_NODES="${input:-${CPU_MIN_NODES}}"
+    
+    echo -n "CPU max nodes [${CPU_MAX_NODES}]: "
+    read -r input
+    CPU_MAX_NODES="${input:-${CPU_MAX_NODES}}"
+    
+    echo -n "CPU disk size GB [${CPU_DISK_SIZE}]: "
+    read -r input
+    CPU_DISK_SIZE="${input:-${CPU_DISK_SIZE}}"
+    
+    # GPU Node Configuration
+    echo -n "GPU instance types [${GPU_INSTANCE_TYPES}]: "
+    read -r input
+    GPU_INSTANCE_TYPES="${input:-${GPU_INSTANCE_TYPES}}"
+    
     echo -n "GPU deployment replicas [${GPU_REPLICAS}]: "
     read -r input
     GPU_REPLICAS="${input:-${GPU_REPLICAS}}"
     
-    # API port
+    echo -n "GPU min nodes [${GPU_MIN_NODES}]: "
+    read -r input
+    GPU_MIN_NODES="${input:-${GPU_MIN_NODES}}"
+    
+    echo -n "GPU max nodes [${GPU_MAX_NODES}]: "
+    read -r input
+    GPU_MAX_NODES="${input:-${GPU_MAX_NODES}}"
+    
+    echo -n "GPU disk size GB [${GPU_DISK_SIZE}]: "
+    read -r input
+    GPU_DISK_SIZE="${input:-${GPU_DISK_SIZE}}"
+    
+    # Application Ports
     echo -n "API service port [${API_PORT}]: "
     read -r input
     API_PORT="${input:-${API_PORT}}"
     
-    # Build and push option
+    echo -n "Worker port [${WORKER_PORT}]: "
+    read -r input
+    WORKER_PORT="${input:-${WORKER_PORT}}"
+    
+    # Build and Deploy Options
     if confirm "Build and push Docker image to ECR?" "n"; then
         BUILD_AND_PUSH=true
     fi
     
-    # Deploy option
     if confirm "Deploy to EKS after generating config?" "n"; then
         DEPLOY_AFTER_GENERATE=true
     fi
@@ -698,7 +791,7 @@ spec:
             - matchExpressions:
               - key: "node.kubernetes.io/instance-type"
                 operator: "In"
-                values: ["g5.xlarge", "g5.2xlarge", "g5.4xlarge", "g4dn.xlarge", "g4dn.2xlarge", "g4dn.4xlarge", "p3.2xlarge", "p3.8xlarge"]
+                values: ["${GPU_INSTANCE_TYPES//,/\", \"}"]
               - key: "kubernetes.io/arch"
                 operator: "In"
                 values: ["amd64"]

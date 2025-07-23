@@ -162,6 +162,25 @@ setup_library() {
     echo -e "${GREEN}✓ Project files copied to $LIB_DIR${NC}"
 }
 
+# Setup Kubernetes defaults from .env.k8s
+setup_kubernetes_defaults() {
+    echo -e "${BLUE}Setting up Kubernetes defaults...${NC}"
+    
+    local k8s_env_source="${SCRIPT_DIR}/.env.k8s"
+    local k8s_env_target="${LIB_DIR}/.env.k8s"
+    
+    if [[ -f "${k8s_env_source}" ]]; then
+        if [[ ! -w "${LIB_DIR}" ]]; then
+            sudo cp "${k8s_env_source}" "${k8s_env_target}"
+        else
+            cp "${k8s_env_source}" "${k8s_env_target}"
+        fi
+        echo -e "${GREEN}✓ Kubernetes defaults copied to ${k8s_env_target}${NC}"
+    else
+        echo -e "${YELLOW}Warning: .env.k8s not found. Skipping Kubernetes default setup.${NC}"
+    fi
+}
+
 # Setup Python monitoring environment
 setup_python_monitoring() {
     echo -e "${BLUE}Setting up Python monitoring environment...${NC}"
@@ -272,6 +291,7 @@ show_summary() {
     echo -e "${BOLD}Configuration:${NC}"
     echo -e "  ${YELLOW}AWS Monitor Config:${NC} ${CYAN}$LIB_DIR/aws-service-monitor/.env${NC}"
     echo -e "  ${YELLOW}Main Project Config:${NC} ${CYAN}$LIB_DIR/.env${NC}"
+    echo -e "  ${YELLOW}Kubernetes Config:${NC} ${CYAN}$LIB_DIR/.env.k8s${NC}"
     echo ""
     echo -e "${BOLD}Documentation:${NC}"
     echo -e "  ${CYAN}$LIB_DIR/README.md${NC}"
@@ -290,7 +310,8 @@ main() {
     check_requirements
     install_python
     install_aws_cli
-    setup_library
+setup_library
+    setup_kubernetes_defaults
     setup_python_monitoring
     install_cli
     

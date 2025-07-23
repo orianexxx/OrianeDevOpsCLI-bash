@@ -1,1 +1,118 @@
-"__pycache__/n*.pycn*.pyo"
+# ====================================================================
+# Oriane DevOps CLI - Git Ignore Rules  
+# ====================================================================
+
+.env
+
+# Python Files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+PIPFILE.lock
+
+# Virtual Environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.venv
+
+# AWS Credentials and Config
+.aws/
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+# Kubernetes Files
+kubernetes/
+*.kubeconfig
+.kube/
+helm-charts/
+
+# Docker Files
+.dockerignore
+docker-compose.override.yml
+
+# Logs and Reports
+*.log
+logs/
+reports/
+*.out
+*.err
+
+# Temporary Files
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Test Files and Coverage
+.coverage
+.pytest_cache/
+.tox/
+.nox/
+coverage.xml
+*.cover
+.hypothesis/
+
+# Backup Files
+*.bak
+*.backup
+*.old
+
+# Local Development
+local/
+.local/
+dev/
+
+# Secrets and Sensitive Data
+secrets/
+*.secret
+*.private
+credentials/
+
+# Generated Documentation
+docs/_build/
+
+# Cache Directories
+.cache/
+.npm/
+node_modules/
