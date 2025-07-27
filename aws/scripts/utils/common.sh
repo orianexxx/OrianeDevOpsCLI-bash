@@ -128,6 +128,38 @@ load_env_cascade() {
     fi
 }
 
+# Load a chain of .env files with precedence (later files override earlier ones)
+# Usage: load_env_chain /path/to/.env /path/to/.env.local /another/file
+# This function is similar to load_env_cascade but will attempt to load every file
+# provided, logging a warning for any that are missing. If a custom parse_env_file
+# helper exists (declared elsewhere) it will be used for parsing; otherwise it
+# falls back to load_env for compatibility.
+load_env_chain() {
+    local files=("$@")
+
+    if [[ ${#files[@]} -eq 0 ]]; then
+        warn "load_env_chain called with no files – nothing to do"
+        return 0
+    fi
+
+    for env_file in "${files[@]}"; do
+        if [[ -f "${env_file}" && -r "${env_file}" ]]; then
+            # Prefer custom safe parser if available
+            if declare -f parse_env_file >/dev/null; then
+                debug "Parsing env file with parse_env_file: ${env_file}"
+                parse_env_file "${env_file}"
+            else
+                debug "Loading env file with load_env: ${env_file}"
+                # Use load_env without requiring the file (already checked exists)
+                load_env "${env_file}" false
+            fi
+            success "Loaded env vars from: ${env_file}"
+        else
+            warn "Environment file not found (skipping): ${env_file}"
+        fi
+    done
+}
+
 # Check if required environment variables are set
 require_env() {
     local vars=("$@")
@@ -488,7 +520,7 @@ init_script() {
 
 # Export all functions
 export -f log error warn success info debug fatal
-export -f load_env load_env_cascade require_env
+export -f load_env load_env_cascade load_env_chain require_env
 export -f require_aws require_commands
 export -f confirm confirm_or_exit
 export -f validate_file validate_directory ensure_directory

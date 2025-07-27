@@ -36,6 +36,9 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 source "${UTILS_DIR}/common.sh"
 
+# Load environment chain with precedence (.env.k8s → .env.eks → .env)
+load_env_chain "$(pwd)/.env.k8s" "$(pwd)/.env.eks" "$(pwd)/.env"
+
 # Parse command line arguments
 DRY_RUN=false
 NO_REBUILD=false
@@ -304,19 +307,15 @@ parse_env_file() {
 
 # Load environment configuration
 load_env_config() {
-    ENV_FILE="$(pwd)/.env"
-    
+    # Environment variables were already loaded via load_env_chain at script start.
     if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            return
+        if [[ ! -f "$(pwd)/.env" && ! -f "$(pwd)/.env.eks" && ! -f "$(pwd)/.env.k8s" ]]; then
+            warn "No environment file (.env.k8s|.env.eks|.env) found. Using sample values for dry-run previews."
         fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
     fi
-    
-    parse_env_file "$ENV_FILE"
+    return
 }
+    
 
 # Build and push Docker image
 build_and_push_image() {
