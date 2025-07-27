@@ -91,28 +91,6 @@ load_env_config() {
         fi
     fi
     return
-}
-    ENV_FILE="$(pwd)/.env"
-    if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            # Use sample values for dry run
-            K8S_NAMESPACE="oriane-pipeline-api"
-            IMAGE_NAME="oriane-pipeline-api"
-            DB_PASSWORD="dummy-password"
-            API_KEY="dummy-api-key"
-            QDRANT_KEY="dummy-qdrant-key"
-            ALB_DOMAIN="pipeline.api.qdrant.admin.oriane.xyz"
-            if [[ -z "$ECR_IMAGE_URI" ]]; then
-                ECR_IMAGE_URI="123456789012.dkr.ecr.us-east-1.amazonaws.com/oriane-pipeline-api:0.9.0-20241201-120000"
-            fi
-        else
-            source "$ENV_FILE"
-        fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
-        source "$ENV_FILE"
-    fi
     
     # Set default values if not provided in .env
     IMAGE_NAME="${IMAGE_NAME:-oriane-pipeline-api}"

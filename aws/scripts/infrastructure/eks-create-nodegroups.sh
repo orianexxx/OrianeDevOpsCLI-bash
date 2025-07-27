@@ -74,24 +74,6 @@ load_env_config() {
         fi
     fi
     return
-}
-    ENV_FILE="$(pwd)/.env"
-    if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            # Use sample values for dry run
-            CLUSTER_NAME="oriane-pipeline-api-cluster"
-            EKS_VERSION="1.33"
-            AWS_REGION="us-east-1"
-            CPU_NODE_GROUP_NAME="oriane-pipeline-api-cpu-node"
-            GPU_NODE_GROUP_NAME="oriane-pipeline-worker-gpu-node"
-        else
-            source "$ENV_FILE"
-        fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
-        source "$ENV_FILE"
-    fi
     
     # Set default values if not provided in .env
     AMI_FAMILY="${AMI_FAMILY:-AmazonLinux2023}"

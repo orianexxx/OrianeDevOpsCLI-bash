@@ -85,23 +85,6 @@ load_env_config() {
         fi
     fi
     return
-}
-    ENV_FILE="$(pwd)/.env"
-    if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            # Use sample values for dry run
-            CLUSTER_NAME="oriane-pipeline-api-cluster"
-            K8S_NAMESPACE="oriane-pipeline-api"
-            ALB_DOMAIN="pipeline.api.qdrant.admin.oriane.xyz"
-            AWS_REGION="us-east-1"
-        else
-            source "$ENV_FILE"
-        fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
-        source "$ENV_FILE"
-    fi
     
     # Set default values if not provided in .env
     K8S_NAMESPACE="${K8S_NAMESPACE:-oriane-pipeline-api}"

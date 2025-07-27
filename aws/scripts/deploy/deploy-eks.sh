@@ -315,19 +315,7 @@ load_env_config() {
     fi
     return
 }
-    ENV_FILE="$(pwd)/.env"
     
-    if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            return
-        fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
-    fi
-    
-    parse_env_file "$ENV_FILE"
-}
 
 # Build and push Docker image
 build_and_push_image() {

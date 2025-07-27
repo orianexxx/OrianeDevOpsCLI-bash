@@ -74,24 +74,6 @@ load_env_config() {
         fi
     fi
     return
-}
-    ENV_FILE="$(pwd)/.env"
-    if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            # Use sample values for dry run
-            CLUSTER_NAME="oriane-pipeline-api-cluster"
-            AWS_REGION="us-east-1"
-            ALB_DOMAIN="pipeline.api.qdrant.admin.oriane.xyz"
-            ALB_CERTIFICATE_ARN="arn:aws:acm:us-east-1:123456789012:certificate/sample-cert"
-            AWS_PROFILE="default"
-        else
-            source "$ENV_FILE"
-        fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
-        source "$ENV_FILE"
-    fi
     
     # Set default values if not provided in .env
     AWS_PROFILE="${AWS_PROFILE:-default}"
