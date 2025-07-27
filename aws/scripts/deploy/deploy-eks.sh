@@ -36,6 +36,9 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 source "${UTILS_DIR}/common.sh"
 
+# Load environment chain with precedence (.env.k8s → .env.eks → .env)
+load_env_chain "$(pwd)/.env.k8s" "$(pwd)/.env.eks" "$(pwd)/.env"
+
 # Parse command line arguments
 DRY_RUN=false
 NO_REBUILD=false
@@ -304,6 +307,14 @@ parse_env_file() {
 
 # Load environment configuration
 load_env_config() {
+    # Environment variables were already loaded via load_env_chain at script start.
+    if [[ "$DRY_RUN" == "true" ]]; then
+        if [[ ! -f "$(pwd)/.env" && ! -f "$(pwd)/.env.eks" && ! -f "$(pwd)/.env.k8s" ]]; then
+            warn "No environment file (.env.k8s|.env.eks|.env) found. Using sample values for dry-run previews."
+        fi
+    fi
+    return
+}
     ENV_FILE="$(pwd)/.env"
     
     if [[ "$DRY_RUN" == "true" ]]; then

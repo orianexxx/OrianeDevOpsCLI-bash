@@ -30,6 +30,9 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 source "${UTILS_DIR}/common.sh"
 
+# Load environment variables from the chain (.env.k8s → .env.eks → .env)
+load_env_chain "$(pwd)/.env.k8s" "$(pwd)/.env.eks" "$(pwd)/.env"
+
 # Parse command line arguments
 DRY_RUN=false
 SKIP_EXTERNAL=false
@@ -71,6 +74,18 @@ execute_or_print() {
 
 # Load environment configuration
 load_env_config() {
+    # Environment already loaded via load_env_chain.
+    if [[ "$DRY_RUN" == "true" ]]; then
+        if [[ ! -f "$(pwd)/.env" && ! -f "$(pwd)/.env.eks" && ! -f "$(pwd)/.env.k8s" ]]; then
+            warn "No environment file (.env.k8s|.env.eks|.env) found. Using sample values for dry-run."
+            CLUSTER_NAME="oriane-pipeline-api-cluster"
+            K8S_NAMESPACE="oriane-pipeline-api"
+            ALB_DOMAIN="pipeline.api.qdrant.admin.oriane.xyz"
+            AWS_REGION="us-east-1"
+        fi
+    fi
+    return
+}
     ENV_FILE="$(pwd)/.env"
     if [[ "$DRY_RUN" == "true" ]]; then
         if [[ ! -f "$ENV_FILE" ]]; then

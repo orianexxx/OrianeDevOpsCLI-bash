@@ -31,6 +31,9 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 source "${UTILS_DIR}/common.sh"
 
+# Load environment variables from the chain (.env.k8s → .env.eks → .env)
+load_env_chain "$(pwd)/.env.k8s" "$(pwd)/.env.eks" "$(pwd)/.env"
+
 # Parse command line arguments
 DRY_RUN=false
 ECR_IMAGE_URI=""
@@ -72,6 +75,23 @@ execute_or_print() {
 
 # Load environment configuration
 load_env_config() {
+    # Environment already loaded via load_env_chain.
+    if [[ "$DRY_RUN" == "true" ]]; then
+        if [[ ! -f "$(pwd)/.env" && ! -f "$(pwd)/.env.eks" && ! -f "$(pwd)/.env.k8s" ]]; then
+            warn "No environment file (.env.k8s|.env.eks|.env) found. Using sample values for dry-run."
+            K8S_NAMESPACE="oriane-pipeline-api"
+            IMAGE_NAME="oriane-pipeline-api"
+            DB_PASSWORD="dummy-password"
+            API_KEY="dummy-api-key"
+            QDRANT_KEY="dummy-qdrant-key"
+            ALB_DOMAIN="pipeline.api.qdrant.admin.oriane.xyz"
+            if [[ -z "$ECR_IMAGE_URI" ]]; then
+                ECR_IMAGE_URI="123456789012.dkr.ecr.us-east-1.amazonaws.com/oriane-pipeline-api:latest"
+            fi
+        fi
+    fi
+    return
+}
     ENV_FILE="$(pwd)/.env"
     if [[ "$DRY_RUN" == "true" ]]; then
         if [[ ! -f "$ENV_FILE" ]]; then
