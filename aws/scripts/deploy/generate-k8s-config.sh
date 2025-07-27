@@ -29,6 +29,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 UTILS_DIR="$(cd "${SCRIPT_DIR}/../utils" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+# Absolute install location set by the global installer
+LIB_DIR="/usr/local/lib/oriane-devops-cli"
 
 source "${UTILS_DIR}/common.sh"
 
@@ -130,8 +132,17 @@ EOF
 
 # Load Kubernetes environment configuration
 load_k8s_env() {
-    local k8s_env_file="${PROJECT_ROOT}/.env.k8s"
-    if [[ -f "${k8s_env_file}" ]]; then
+    # Prefer .env.k8s located in the project root when running from source.
+    # Fallback to the one installed in the global library directory when the
+    # CLI is executed from its installed location.
+    local k8s_env_file=""
+    if [[ -f "${PROJECT_ROOT}/.env.k8s" ]]; then
+        k8s_env_file="${PROJECT_ROOT}/.env.k8s"
+    elif [[ -f "${LIB_DIR}/.env.k8s" ]]; then
+        k8s_env_file="${LIB_DIR}/.env.k8s"
+    fi
+
+    if [[ -n "${k8s_env_file}" ]]; then
         info "Loading Kubernetes configuration from .env.k8s"
         # Parse .env.k8s safely
         while IFS='=' read -r key value; do
@@ -155,7 +166,7 @@ load_k8s_env() {
         done < "$k8s_env_file"
         success "Loaded Kubernetes environment variables from .env.k8s"
     else
-        warn ".env.k8s not found, using default Kubernetes configuration"
+        warn ".env.k8s not found in ${PROJECT_ROOT} or ${LIB_DIR}, using default Kubernetes configuration"
     fi
 }
 
