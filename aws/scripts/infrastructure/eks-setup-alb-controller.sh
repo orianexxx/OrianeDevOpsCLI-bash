@@ -29,6 +29,9 @@ PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 source "${UTILS_DIR}/common.sh"
 
+# Load environment variables from the chain (.env.k8s → .env.eks → .env)
+load_env_chain "$(pwd)/.env.k8s" "$(pwd)/.env.eks" "$(pwd)/.env"
+
 # Parse command line arguments
 DRY_RUN=false
 for arg in "$@"; do
@@ -59,23 +62,18 @@ execute_or_print() {
 
 # Load environment configuration
 load_env_config() {
-    ENV_FILE="$(pwd)/.env"
+    # Environment already loaded via load_env_chain.
     if [[ "$DRY_RUN" == "true" ]]; then
-        if [[ ! -f "$ENV_FILE" ]]; then
-            warn ".env file not found in current directory. Using sample values for dry run."
-            # Use sample values for dry run
+        if [[ ! -f "$(pwd)/.env" && ! -f "$(pwd)/.env.eks" && ! -f "$(pwd)/.env.k8s" ]]; then
+            warn "No environment file (.env.k8s|.env.eks|.env) found. Using sample values for dry-run."
             CLUSTER_NAME="oriane-pipeline-api-cluster"
             AWS_REGION="us-east-1"
             ALB_DOMAIN="pipeline.api.qdrant.admin.oriane.xyz"
             ALB_CERTIFICATE_ARN="arn:aws:acm:us-east-1:123456789012:certificate/sample-cert"
             AWS_PROFILE="default"
-        else
-            source "$ENV_FILE"
         fi
-    else
-        [[ -f "$ENV_FILE" ]] || { error ".env not found in current directory"; }
-        source "$ENV_FILE"
     fi
+    return
     
     # Set default values if not provided in .env
     AWS_PROFILE="${AWS_PROFILE:-default}"
