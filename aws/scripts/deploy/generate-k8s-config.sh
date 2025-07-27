@@ -128,36 +128,6 @@ Examples:
 EOF
 }
 
-# Load Kubernetes environment configuration
-load_k8s_env() {
-    local k8s_env_file="${PROJECT_ROOT}/.env.k8s"
-    if [[ -f "${k8s_env_file}" ]]; then
-        info "Loading Kubernetes configuration from .env.k8s"
-        # Parse .env.k8s safely
-        while IFS='=' read -r key value; do
-            # Skip comments and empty lines
-            if [[ $key =~ ^[[:space:]]*# ]] || [[ -z "$key" ]]; then
-                continue
-            fi
-            
-            # Remove leading/trailing whitespace from key
-            key=$(echo "$key" | xargs)
-            
-            # Remove quotes from value if present
-            value=$(echo "$value" | sed 's/^"\|"$//g' | sed "s/^'\|'$//g")
-            
-            # Export the variable, ensuring GPU_INSTANCE_TYPES is handled correctly
-            if [[ "$key" == "GPU_INSTANCE_TYPES" ]]; then
-                export GPU_INSTANCE_TYPES="$value"
-            else
-                export "$key"="$value"
-            fi
-        done < "$k8s_env_file"
-        success "Loaded Kubernetes environment variables from .env.k8s"
-    else
-        warn ".env.k8s not found, using default Kubernetes configuration"
-    fi
-}
 
 # Parse command line arguments
 parse_script_args() {
@@ -1082,8 +1052,8 @@ main() {
     # Initialize script with common setup
     init_script "Kubernetes Config Generator" "Generate kubernetes/ directory with manifests" false
     
-    # Load Kubernetes environment configuration first
-    load_k8s_env
+    # Load environment configuration chain (.env.k8s then .env.eks)
+    load_env_chain "${PROJECT_ROOT}/.env.k8s" "${PROJECT_ROOT}/.env.eks"
     
     # Parse arguments
     parse_script_args "$@"
