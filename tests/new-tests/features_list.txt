@@ -1,0 +1,100 @@
+Access enhanced monitoring through system status
+Access the comprehensive monitoring center
+advanced-monitoring
+Advanced Report Generation
+📊 **Advanced Reporting & Analytics**
+App Runner**
+⏰ **Automated Scheduling**
+aws
+🚀 **AWS Operations**
+Backup Resources**
+Basic Enhanced Monitoring
+build-image
+check-system-status
+Commands
+COMMANDS
+Comprehensive Monitoring Interface
+🔍 **Comprehensive Service Coverage**
+Compute Services**
+Configuration Validation**
+Container Services**
+Cost Analysis**
+Cron-Based Execution**
+Custom Alert Templates**
+Database Services**
+deploy-apprunner
+deploy-eks
+destroy-resources
+Developer Tools**
+Docker Image Building**
+ECR Integration**
+EKS Deployment**
+Enhanced AWS Monitoring
+Enhanced Monitoring Usage
+ENVIRONMENT
+Environment Clone**
+Escalation Policies**
+Examples
+EXAMPLES
+Executive Summaries**
+Executive summary reports
+exit
+Features
+Features include
+gcp
+Generate interactive HTML reports
+generate-k8s-config
+--help
+Historical Analysis**
+Historical analysis and trends
+Identity & Access**
+Include CloudWatch metrics in reports
+Infrastructure Management**
+🚨 **Intelligent Alerting**
+Interactive
+Interactive dashboard generation
+Interactive HTML Dashboards**
+Key Features
+Kubernetes Config Generation**
+Maintenance Windows**
+manage-eks-permissions
+Messaging**
+Monitor across multiple AWS regions
+Monitor specific services with enhanced features
+Multi-Channel Notifications**
+Multi-cloud
+Multi-Environment Support**
+Multi-Format Exports**
+Multi-Region Monitoring
+Networking**
+Nginx Integration**
+--non-interactive
+Operation History**
+OPTIONS
+Oriane
+oriane-aws-cli
+oriane-devops-cli
+Or use direct enhanced monitoring command
+Overview
+push-ecr
+PWD
+Quick Deploy**
+Regional compliance monitoring
+Report Automation**
+Report generation in multiple formats
+Resource Cleanup**
+Resource Cost Estimation**
+Resource Tagging Management**
+Route 53 DNS Integration**
+Scheduling and alerting configuration
+Security Audit**
+Select "Monitor System Status" from menu, then choose "enhanced"
+Service selection menu (13+ services)
+Set
+setup-ssl-dns
+Smart Alert Grouping**
+SSL Certificate Management**
+Started
+Storage & CDN**
+Threshold-Based Alerting**
+Usage
