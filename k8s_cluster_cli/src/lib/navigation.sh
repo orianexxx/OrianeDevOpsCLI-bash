@@ -8,11 +8,11 @@ choose_option() {
     local selected=0
     local i key
     
-    while true; do
-        # Render menu
-        tput civis  # hide cursor
-        clear
-        show_title
+# Show the title once
+show_title
+
+while true; do
+    # Render menu
         
         for i in "${!opts[@]}"; do
             if [[ $i -eq $selected ]]; then

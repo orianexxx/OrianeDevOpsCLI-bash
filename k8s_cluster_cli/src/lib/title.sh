@@ -30,7 +30,7 @@ show_title() {
                   │  🔥 Deploy • Scale • Monitor • Dominate 🔥   │ 
                   │  🛡️ Enterprise-Grade Container Magic 🛡️      │
               🚀  └─--------------------------------------------─┘  🚀
-                  🌌 [ Powered by Quantum DevOps Technology ] 🌌
+                   🌌 [ Powered by Quantum DevOps Technology ] 🌌
                                 ⭐ ✨ 🛸 ✨ ⭐
 
 EOF
