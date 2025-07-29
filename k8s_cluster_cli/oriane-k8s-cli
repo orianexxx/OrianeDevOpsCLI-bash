@@ -6,6 +6,169 @@ ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 FUNCTION_DIR="$ROOT_DIR/functions"
 
 # ---------- Styling ----------
+reset="\e[0m"; bold="\e[1m"; cyan="\e[36m"; yellow="\e[33m"; green="\e[32m"; highlight="\e[7m"
+print_bold() { printf "%b%s%b\n" "$bold" "$1" "$reset"; }
+print_cyan() { printf "%b%s%b\n" "$cyan" "$1" "$reset"; }
+
+choose_option() {
+  # Usage: choose_option "Option 1" "Option 2" ...
+  local opts=("$@")
+  local selected=0
+  local i key
+  while true; do
+    # Render menu
+    tput civis  # hide cursor
+    clear
+    show_title
+    for i in "${!opts[@]}"; do
+      if [[ $i -eq $selected ]]; then
+        printf "${highlight}%s${reset}\n" " > ${opts[$i]} "
+      else
+        printf "  %s\n" "  ${opts[$i]} "
+      fi
+    done
+
+    # Read user key (arrow or enter)
+    IFS= read -rsn1 key 2>/dev/null || continue  # read one char
+    case "$key" in
+      $'\x1b')  # escape sequence
+        read -rsn2 -t 0.001 rest 2>/dev/null || { continue; }  # read arrow key
+        key+="$rest"
+        case "$key" in
+          $'\x1b[A')  # up arrow
+            ((selected=selected==0?${#opts[@]}-1:selected-1))
+            ;;
+          $'\x1b[B')  # down arrow
+            ((selected=(selected+1)%${#opts[@]}))
+            ;;
+          $'\x1b[C')  # right arrow (acts like Enter)
+            echo "$selected"; tput cnorm; return
+            ;;
+          $'\x1b[D')  # left arrow (ignored)
+            ;;
+        esac
+        ;;
+      "")  # Enter
+        echo "$selected"; tput cnorm; return
+        ;;
+      q|Q)  # Allow q/Q to exit
+        echo "-1"; tput cnorm; return
+        ;;
+      *)  # Other keys ignored
+        ;;
+    esac
+  done
+}
+
+# ---------- ASCII Title ----------
+show_title() {
+  cat <<'EOF'
+    ✦       ★                                           ⭐        ✦       
+  ★    ╔═════════════════════════════════════════════════════════════╗    ⭐
+     ★ ║  ╔═╗┬─┐┬┌─┐┌┐┌┌─┐  ╦╔═┬ ┬┌┐ ┌─┐┬─┐┌┐┌┌─┐┌┬┐┌─┐┌─┐  ╔═╗╦  ╦  ║ ✦   
+  ✦    ║  ║ ║├┬┘│├─┤│││├┤   ╠╩╗│ │├┴┐├┤ ├┬┘│││├┤  │ ├┤ └─┐  ║  ║  ║  ║    ★
+    ⭐ ║  ╚═╝┴└─┴┴ ┴┘└┘└─┘  ╩ ╩└─┘└─┘└─┘┴└─┘└┘└─┘ ┴ └─┘└─┘  ╚═╝╩═╝╩  ║  ✦ 
+  ★    ╚═════════════════════════════════════════════════════════════╝     
+       ✦    🚀     ⭐          ★      ✦        ⭐       🚀     ★      ✦
+              ╭─╮  ╭─╮  ╭─╮    Powered by Kubernetes Magic    ╭─╮  ╭─╮  ╭─╮
+           ★  ╰─╯  ╰─╯  ╰─╯  ★                          ⭐  ╰─╯  ╰─╯  ╰─╯  ✦
+EOF
+  echo -e "${cyan}${bold}        🛸 Welcome to the Oriane Kubernetes Command Center! 🛸${reset}\n"
+}
+
+pause() {
+  tput cnorm  # show cursor
+  read -rp $'\nPress Enter to continue...'
+  tput civis  # hide cursor again
+}
+
+# ---------- Menus ----------
+main_menu() {
+  local options=("🌐  K8s functions" "🧪  Run tests" "🚪  Exit")
+  local choice_idx
+  choice_idx=$(choose_option "${options[@]}")
+  case $choice_idx in
+    0) k8s_functions_menu ;;
+    1) bash "$ROOT_DIR/test.sh" ; pause ;;
+    2|-1) echo -e "${green}👋  Goodbye!${reset}"; tput cnorm; exit 0 ;;
+  esac
+}
+
+k8s_functions_menu() {
+  mapfile -t funcs < <(find "$FUNCTION_DIR" -maxdepth 1 -type f -name "*.sh" -printf "%f\n" | sort)
+  funcs+=("↩️  Back")
+  local choice
+  while true; do
+    choice=$(choose_option "${funcs[@]}")
+    [[ $choice -eq -1 ]] && return
+    if [[ ${funcs[$choice]} == "↩️  Back" ]]; then return; fi
+    local f="${funcs[$choice]}"
+    print_cyan "\n▶️  Running $f ...\n"
+    tput cnorm  # show cursor during script execution
+    bash "$FUNCTION_DIR/$f"
+    pause
+  done
+}
+
+# ---------- Execution ----------
+show_title
+while true; do main_menu; done
+
+#!/usr/bin/env bash
+# oriane-k8s-cli - Interactive menu for Oriane Kubernetes CLI utilities.
+set -euo pipefail
+
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+FUNCTION_DIR="$ROOT_DIR/functions"
+
+# ---------- Styling ----------
+reset="\e[0m"; bold="\e[1m"; cyan="\e[36m"; yellow="\e[33m"; green="\e[32m"; highlight="\e[7m"
+print_bold() { printf "%b%s%b\n" "$bold" "$1" "$reset"; }
+print_cyan() { printf "%b%s%b\n" "$cyan" "$1" "$reset"; }
+
+choose_option() {
+  # Usage: choose_option "Option 1" "Option 2" ...
+  local opts=("$@")
+  local selected=0
+  local i key
+  while true; do
+    # Render menu
+    tput civis  # hide cursor
+    clear
+    show_title
+    for i in "${!opts[@]}"; do
+      if [[ $i -eq $selected ]]; then
+        printf "${highlight}%s${reset}\n" " > ${opts[$i]} "
+      else
+        printf "  %s\n" "  ${opts[$i]} "
+      fi
+    done
+
+    # Read user key (arrow or enter)
+    IFS= read -rsn1 key  # read one char
+    case "$key" in
+      $'\x1b') # escape sequence
+        read -rsn2 -t 0.001 rest || true
+        key+="$rest"
+        case "$key" in
+          $'\x1b[A') # up
+            ((selected=selected==0?${#opts[@]}-1:selected-1))
+            ;;
+          $'\x1b[B') # down
+            ((selected=(selected+1)%${#opts[@]}))
+            ;;
+          $'\x1b[C') # right arrow acts like Enter
+            echo "$selected"; tput cnorm; return ;;
+          $'\x1b[D') # left arrow ignored
+            ;;
+        esac
+        ;;
+      "") # Enter
+        echo "$selected"; tput cnorm; return ;;
+      *) ;; # Other keys ignored
+    esac
+  done
+}
 reset="\e[0m"; bold="\e[1m"; cyan="\e[36m"; yellow="\e[33m"; green="\e[32m"
 print_bold() { printf "%b%s%b\n" "$bold" "$1" "$reset"; }
 print_cyan() { printf "%b%s%b\n" "$cyan" "$1" "$reset"; }
@@ -14,11 +177,11 @@ print_cyan() { printf "%b%s%b\n" "$cyan" "$1" "$reset"; }
 show_title() {
   cat <<'EOF'
     ✦       ★                                           ⭐        ✦       
-  ★    ╔═══════════════════════════════════════════════════════════════╗    ⭐
+  ★    ╔═════════════════════════════════════════════════════════════╗    ⭐
      ★ ║  ╔═╗┬─┐┬┌─┐┌┐┌┌─┐  ╦╔═┬ ┬┌┐ ┌─┐┬─┐┌┐┌┌─┐┌┬┐┌─┐┌─┐  ╔═╗╦  ╦  ║ ✦   
   ✦    ║  ║ ║├┬┘│├─┤│││├┤   ╠╩╗│ │├┴┐├┤ ├┬┘│││├┤  │ ├┤ └─┐  ║  ║  ║  ║    ★
     ⭐ ║  ╚═╝┴└─┴┴ ┴┘└┘└─┘  ╩ ╩└─┘└─┘└─┘┴└─┘└┘└─┘ ┴ └─┘└─┘  ╚═╝╩═╝╩  ║  ✦ 
-  ★    ╚═══════════════════════════════════════════════════════════════╝     
+  ★    ╚═════════════════════════════════════════════════════════════╝     
        ✦    🚀     ⭐          ★      ✦        ⭐       🚀     ★      ✦
               ╭─╮  ╭─╮  ╭─╮    Powered by Kubernetes Magic    ╭─╮  ╭─╮  ╭─╮
            ★  ╰─╯  ╰─╯  ╰─╯  ★                          ⭐  ╰─╯  ╰─╯  ╰─╯  ✦
@@ -30,6 +193,15 @@ pause() { read -rp $'\nPress Enter to continue...'; }
 
 # ---------- Menus ----------
 main_menu() {
+  local options=("🌐  K8s functions" "🧪  Run tests" "🚪  Exit")
+  local choice_idx
+  choice_idx=$(choose_option "${options[@]}")
+  case $choice_idx in
+    0) k8s_functions_menu ;;
+    1) bash "$ROOT_DIR/test.sh" ; pause ;;
+    2) echo -e "${green}👋  Goodbye!${reset}"; exit 0 ;;
+  esac
+}
   PS3=$'\n🔸 Choose an option: '
   local options=("🌐  K8s functions" "🧪  Run tests" "🚪  Exit")
   select opt in "${options[@]}"; do
@@ -43,6 +215,18 @@ main_menu() {
 }
 
 k8s_functions_menu() {
+  mapfile -t funcs < <(find "$FUNCTION_DIR" -maxdepth 1 -type f -name "*.sh" -printf "%f\n" | sort)
+  funcs+=("↩️  Back")
+  local choice
+  while true; do
+    choice=$(choose_option "${funcs[@]}")
+    if [[ ${funcs[$choice]} == "↩️  Back" ]]; then return; fi
+    local f="${funcs[$choice]}"
+    print_cyan "\n▶️  Running $f ...\n"
+    bash "$FUNCTION_DIR/$f"
+    pause
+  done
+}
   mapfile -t funcs < <(find "$FUNCTION_DIR" -maxdepth 1 -type f -name "*.sh" -printf "%f\n" | sort)
   funcs+=("↩️  Back")
   PS3=$'\n🔹 Select a function: '

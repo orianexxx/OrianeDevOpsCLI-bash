@@ -28,7 +28,12 @@ Run the main CLI:
 /absolute/path/to/oriane-k8s-cli
 ```
 
-From here you can navigate with emojis 🐙
+Navigate through menus with:
+- ⬆️ Up arrow to move selection up
+- ⬇️ Down arrow to move selection down
+- ↩️ Enter or ➡️ Right arrow to confirm selection
+- Q to go back/exit
+- 🎨 Colorful UI with visual selection indicator
 
 ## Roadmap
 
