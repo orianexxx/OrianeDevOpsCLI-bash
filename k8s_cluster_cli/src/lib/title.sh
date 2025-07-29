@@ -33,6 +33,7 @@ show_title() {
                    🌌 [ Powered by Quantum DevOps Technology ] 🌌
                                 ⭐ ✨ 🛸 ✨ ⭐
 
+
 EOF
     echo -e "${cyan}${bold} 🚀 INITIATING KUBERNETES COMMAND INTERFACE 🚀${reset}"
     echo -e "${magenta}${bold} ▶ Ready for Interstellar Deployment ◀${reset}\n"
