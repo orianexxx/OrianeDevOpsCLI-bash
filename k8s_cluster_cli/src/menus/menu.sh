@@ -6,15 +6,21 @@ main_menu() {
     local options=("🌐  K8s functions" "🧪  Run tests" "🚪  Exit")
     local choice_idx
     
+    # Clear screen and show title
+    clear
+    show_title
+    
     choice_idx=$(choose_option "${options[@]}")
     
     case $choice_idx in
         0) k8s_functions_menu ;;
         1) 
+            clear
             bash "$ROOT_DIR/test.sh"
             pause
             ;;
         2|-1) 
+            clear
             echo -e "${green}👋  Goodbye!${reset}"
             tput cnorm
             exit 0

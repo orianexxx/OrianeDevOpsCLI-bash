@@ -14,7 +14,6 @@ source "$ROOT_DIR/src/lib/navigation.sh"
 source "$ROOT_DIR/src/menus/menu.sh"
 
 # Main execution
-show_title
 while true; do 
     main_menu
 done

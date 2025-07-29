@@ -28,13 +28,19 @@ show_title() {
                                 ⭐ ✨ 🛸 ✨ ⭐
               🌟  ┌─   ⚡ KUBERNETES ORCHESTRATION MASTERY ⚡   ─┐  🌟
                   │  🔥 Deploy • Scale • Monitor • Dominate 🔥   │ 
-                  │  🛡️ Enterprise-Grade Container Magic 🛡️      │
-              🚀  └─--------------------------------------------─┘  🚀
-                   🌌 [ Powered by Quantum DevOps Technology ] 🌌
-                                ⭐ ✨ 🛸 ✨ ⭐
+                  │  🛡️  Enterprise-Grade Container Magic 🛡️       │
+              🚀  └─                                             ┘  🚀
+                
+            🌌 ┌─── ⚡ POWERED BY ADVANCED DEVOPS TECHNOLOGIES ⚡ ───┐ 🌌
+               │                                                     │
+               │    🔧 kubectl     🎯 kustomize     ⚙️  helm          │
+               │                                                     │  
+               │           🚀 terraform     🛠️ ...                    │
+            🌌 └─────────────────────────────────────────────────────┘ 🌌
+                                  ⭐ ✨ 🛸 ✨ ⭐
 
 
 EOF
     echo -e "${cyan}${bold} 🚀 INITIATING KUBERNETES COMMAND INTERFACE 🚀${reset}"
-    echo -e "${magenta}${bold} ▶ Ready for Interstellar Deployment ◀${reset}\n"
+    echo -e "${magenta}${bold} ✅ Ready for Interstellar Deployment ◀${reset}\n"
 }
