@@ -8,17 +8,34 @@ choose_option() {
     local selected=0
     local i key
     
-# Show the title once
-show_title
-
-while true; do
-    # Render menu
+    # Hide cursor
+    tput civis
+    
+    # Initial menu display
+    echo
+    echo "  📋 Select an option:"
+    echo "  ─────────────────────"
+    echo
+    
+    # Display all options once
+    for i in "${!opts[@]}"; do
+        echo
+    done
+    
+    # Calculate menu position
+    local menu_lines=${#opts[@]}
+    
+    while true; do
+        # Move cursor up to redraw menu
+        tput cuu $menu_lines
         
+        # Render menu options
         for i in "${!opts[@]}"; do
+            tput el  # Clear to end of line
             if [[ $i -eq $selected ]]; then
                 printf "${highlight}%s${reset}\n" " > ${opts[$i]} "
             else
-                printf "  %s\n" "  ${opts[$i]} "
+                printf "   %s\n" "${opts[$i]}"
             fi
         done
         

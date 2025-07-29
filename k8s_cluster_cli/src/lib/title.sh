@@ -34,6 +34,6 @@ show_title() {
                                 ⭐ ✨ 🛸 ✨ ⭐
 
 EOF
-    echo -e "${cyan}${bold}           🚀 INITIATING KUBERNETES COMMAND INTERFACE 🚀${reset}"
-    echo -e "${magenta}${bold}              ▶ Ready for Interstellar Deployment ◀${reset}\n"
+    echo -e "${cyan}${bold} 🚀 INITIATING KUBERNETES COMMAND INTERFACE 🚀${reset}"
+    echo -e "${magenta}${bold} ▶ Ready for Interstellar Deployment ◀${reset}\n"
 }
