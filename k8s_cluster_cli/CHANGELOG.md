@@ -5,14 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.2] - 2025-07-29
 
 ### Added
 
-- Initial project structure
-- Basic CLI framework
-- Git repository setup
-- Development environment configuration
+- tests/create_cluster.test.sh unit test script
+- test.sh test runner with logs
+- oriane-k8s-cli interactive menu with ASCII art, emoji UI, and test integration
+
+### Changed
+
+- N/A
+
+### Fixed
+
+- N/A
+
+---
+
+## [0.1.1] - 2025-07-29
+
+### Added
+
+- install.sh script to automate kubectl installation
+- functions/create_cluster.sh interactive helper to create or update kubeconfig cluster entries
 
 ### Changed
 
@@ -47,8 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Version History
 
+- **0.1.2** - Added tests, test runner, and interactive CLI menu
+- **0.1.1** - Added kubectl installer and cluster creation helper
 - **0.1.0** - Initial release with basic CLI functionality
-- **Unreleased** - Development version with ongoing improvements
 
 ## Contributing
 

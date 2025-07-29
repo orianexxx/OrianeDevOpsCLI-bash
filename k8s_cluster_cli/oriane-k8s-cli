@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# oriane-k8s-cli - Interactive menu for Oriane Kubernetes CLI utilities.
+set -euo pipefail
+
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+FUNCTION_DIR="$ROOT_DIR/functions"
+
+# ---------- Styling ----------
+reset="\e[0m"; bold="\e[1m"; cyan="\e[36m"; yellow="\e[33m"; green="\e[32m"
+print_bold() { printf "%b%s%b\n" "$bold" "$1" "$reset"; }
+print_cyan() { printf "%b%s%b\n" "$cyan" "$1" "$reset"; }
+
+# ---------- ASCII Title ----------
+show_title() {
+  cat <<'EOF'
+    ✦       ★                                           ⭐        ✦       
+  ★    ╔═══════════════════════════════════════════════════════════════╗    ⭐
+     ★ ║  ╔═╗┬─┐┬┌─┐┌┐┌┌─┐  ╦╔═┬ ┬┌┐ ┌─┐┬─┐┌┐┌┌─┐┌┬┐┌─┐┌─┐  ╔═╗╦  ╦  ║ ✦   
+  ✦    ║  ║ ║├┬┘│├─┤│││├┤   ╠╩╗│ │├┴┐├┤ ├┬┘│││├┤  │ ├┤ └─┐  ║  ║  ║  ║    ★
+    ⭐ ║  ╚═╝┴└─┴┴ ┴┘└┘└─┘  ╩ ╩└─┘└─┘└─┘┴└─┘└┘└─┘ ┴ └─┘└─┘  ╚═╝╩═╝╩  ║  ✦ 
+  ★    ╚═══════════════════════════════════════════════════════════════╝     
+       ✦    🚀     ⭐          ★      ✦        ⭐       🚀     ★      ✦
+              ╭─╮  ╭─╮  ╭─╮    Powered by Kubernetes Magic    ╭─╮  ╭─╮  ╭─╮
+           ★  ╰─╯  ╰─╯  ╰─╯  ★                          ⭐  ╰─╯  ╰─╯  ╰─╯  ✦
+EOF
+  echo -e "${cyan}${bold}        🛸 Welcome to the Oriane Kubernetes Command Center! 🛸${reset}\n"
+}
+
+pause() { read -rp $'\nPress Enter to continue...'; }
+
+# ---------- Menus ----------
+main_menu() {
+  PS3=$'\n🔸 Choose an option: '
+  local options=("🌐  K8s functions" "🧪  Run tests" "🚪  Exit")
+  select opt in "${options[@]}"; do
+    case $REPLY in
+      1) k8s_functions_menu ; return ;;
+      2) bash "$ROOT_DIR/test.sh" ; pause ; return ;;
+      3) echo -e "${green}👋  Goodbye!${reset}"; exit 0 ;;
+      *) echo "❗ Invalid option";;
+    esac
+  done
+}
+
+k8s_functions_menu() {
+  mapfile -t funcs < <(find "$FUNCTION_DIR" -maxdepth 1 -type f -name "*.sh" -printf "%f\n" | sort)
+  funcs+=("↩️  Back")
+  PS3=$'\n🔹 Select a function: '
+  select f in "${funcs[@]}"; do
+    if [[ "$f" == "↩️  Back" ]]; then return; fi
+    if [[ -n "$f" && -f "$FUNCTION_DIR/$f" ]]; then
+      print_cyan "\n▶️  Running $f ...\n"
+      bash "$FUNCTION_DIR/$f"
+      pause
+      return
+    else
+      echo "❗ Invalid selection";
+    fi
+  done
+}
+
+# ---------- Execution ----------
+show_title
+while true; do main_menu; done
