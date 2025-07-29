@@ -5,6 +5,31 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4] - 2025-07-29
+
+### Added
+
+- Organized test suite with categories (unit, integration, e2e)
+- Test runner support for running specific test categories
+- Test documentation in tests/README.md
+
+### Changed
+
+- **Major refactoring**: Reorganized project structure for better maintainability
+  - Created `src/` directory to group all source code
+  - Moved utility scripts from `scripts/` to `src/lib/` for clarity
+  - Renamed `functions/` to `src/commands/` for better semantics
+  - Kept `menus/` but moved to `src/menus/`
+- Tests are now organized by execution time:
+  - `tests/unit/` for fast tests (<1s)
+  - `tests/integration/` for medium tests (1-10s)
+  - `tests/e2e/` for slow tests (>10s)
+- Updated all file paths and imports to match new structure
+
+### Fixed
+
+- Test runner now properly handles return codes from test functions
+
 ## [0.1.3] - 2025-07-29
 
 ### Added
@@ -73,6 +98,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Version History
 
+- **0.1.4** - Major refactoring: new src/ structure, organized tests by type
+- **0.1.3** - Added interactive arrow-key navigation for menus
 - **0.1.2** - Added tests, test runner, and interactive CLI menu
 - **0.1.1** - Added kubectl installer and cluster creation helper
 - **0.1.0** - Initial release with basic CLI functionality

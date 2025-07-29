@@ -31,7 +31,7 @@ exit 0
 KUBE
 chmod +x "$STUB_BIN/kubectl"
 
-ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-OUTPUT=$(printf 'test-cluster\nhttps://127.0.0.1:6443\n\nmy-namespace\n' | bash "$ROOT_DIR/functions/create_cluster.sh")
+ROOT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
+OUTPUT=$(printf 'test-cluster\nhttps://127.0.0.1:6443\n\nmy-namespace\n' | bash "$ROOT_DIR/src/commands/create_cluster.sh")
 
 grep -q "Cluster 'test-cluster' configured" <<<"$OUTPUT" && printf "✅ create_cluster.test.sh PASSED\n" || { echo "❌ create_cluster.test.sh FAILED" >&2; echo "$OUTPUT"; exit 1; }
