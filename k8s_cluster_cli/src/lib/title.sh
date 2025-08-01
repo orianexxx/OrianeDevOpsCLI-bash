@@ -25,19 +25,19 @@ show_title() {
     ║    ║ ║║║ ║ ║╣ ╠╦╝╚═╗ ║ ║╣ ║  ║  ╠═╣╠╦╝     ║║║╣ ╠═╝║  ║ ║╚╦╝║║║║╣ ║║║ ║ ╚═╗   ║
     ║    ╩ ╝╚╝ ╩ ╚═╝╩╚═╚═╝ ╩ ╚═╝╩═╝╩═╝╩ ╩╩╚═    ═╩╝╚═╝╩  ╩═╝╚═╝ ╩ ╩ ╩╚═╝╝╚╝ ╩ ╚═╝   ║
     ╚═══════════════════════════════════════════════════════════════════════════════╝
-                                ⭐ ✨ 🛸 ✨ ⭐
-              🌟  ┌─   ⚡ KUBERNETES ORCHESTRATION MASTERY ⚡   ─┐  🌟
+                                 ⭐ ✨ 🛸 ✨ ⭐
+              🌟  ┌   ⚡ KUBERNETES ORCHESTRATION MASTERY ⚡   ─┐  🌟
                   │  🔥 Deploy • Scale • Monitor • Dominate 🔥   │ 
-                  │  🛡️  Enterprise-Grade Container Magic 🛡️       │
-              🚀  └─                                             ┘  🚀
+                  │  🛡️  Enterprise-Grade Container Magic 🛡️     │
+              🚀  └──────────────────────────────────────────────┘  🚀
                 
             🌌 ┌─── ⚡ POWERED BY ADVANCED DEVOPS TECHNOLOGIES ⚡ ───┐ 🌌
                │                                                     │
-               │    🔧 kubectl     🎯 kustomize     ⚙️  helm          │
+               │    🔧 kubectl     🎯 kustomize     ⚙️  helm         |
                │                                                     │  
-               │           🚀 terraform     🛠️ ...                    │
+               │           🚀 terraform     🛠️ ...                   │
             🌌 └─────────────────────────────────────────────────────┘ 🌌
-                                  ⭐ ✨ 🛸 ✨ ⭐
+                                 ⭐ ✨ 🛸 ✨ ⭐
 
 
 EOF
